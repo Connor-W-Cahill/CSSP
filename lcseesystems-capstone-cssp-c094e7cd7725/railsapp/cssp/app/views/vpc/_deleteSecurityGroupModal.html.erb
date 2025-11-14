@@ -1,0 +1,35 @@
+<div class="d-inline ps-3 " style="text-align: right;">
+  <button type="button" class="btn btn-danger mx-3 px-4" style="color: white" data-bs-toggle="modal" data-bs-target="#deleteSG<%= index %><%= type %>">Delete Security Group</button>
+</div>
+<div class="modal fade" id="deleteSG<%= index %><%= type %>" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="deleteSGBackdropLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" style="color:black; text-align:left;" id="deleteSGBackdropLabel">Delete Security Group</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"  aria-label="Close"></button>
+      </div>
+      <%= form_for :new, :class => "form-horizontal", url: "/vpc/delRule" do |form| %>
+        <div class="modal-body" style="color:black; text-align:left; font-size: medium; font-weight:400">
+          <%rule.user_id_group_pairs.each do |r|%>
+            <%r.define_singleton_method(:id_with_name) {ec2 = Aws::EC2::Resource.new(region: ENV["REGION"]); return "#{r.group_id} | #{ec2.security_group(r.group_id).group_name}"} %>
+          <%end%>
+          <div class="row mb-3">
+            <%= form.label :cidr, "Security Group:", class:"col-sm-4 col-form-label" %>
+            <div class="col-sm-5">
+              <%= form.select :cidr, options_from_collection_for_select(rule.user_id_group_pairs, :group_id, :id_with_name), {}, {class: "form-select"}  %>
+            </div>
+          </div>
+          <%= form.hidden_field :sgid, :value => sgid %>
+          <%= form.hidden_field :type, :value => type %>
+          <%= form.hidden_field :from, :value => rule.from_port %>
+          <%= form.hidden_field :to, :value => rule.to_port %>
+          <%= form.hidden_field :col, :value => rule.ip_protocol %>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          <%= form.submit value: "Delete Security Group", class: "btn btn-success" %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

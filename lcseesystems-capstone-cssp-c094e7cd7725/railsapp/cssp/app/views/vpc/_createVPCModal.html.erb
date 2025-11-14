@@ -1,0 +1,39 @@
+<div class="pt-5 pb-1" style="text-align: right;">
+  <button type="button" class="btn btn-success" style="color: white" data-bs-toggle="modal" data-bs-target="#createVPCBackdrop">Create VPC</button>
+</div>
+<div class="modal fade" id="createVPCBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="createVPCBackdropLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="createVPCBackdropLabel">Create VPC</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"  aria-label="Close"></button>
+      </div>
+      <%= form_for :vpc, url: "/vpc/newVPC" do |form| %>
+        <div class="modal-body">
+          <div class="row mb-3">
+            <%= form.label :name, "VPC Name:", class:"col-sm-4 col-form-label" %>
+            <div class="col-sm-7">
+              <%= form.text_field :name, placeholder: "Enter VPC Name...", class: "form-control"  %>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <%= form.label :cidr, "CIDR Range:", class:"col-sm-4 col-form-label" %>
+            <div class="col-sm-7">
+              <%= form.text_field :cidr, placeholder: "Enter CIDR Range...", class: "form-control"  %>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <%= form.label :description, "VPC Description:", class:"col-sm-4 col-form-label" %>
+            <div class="col-sm-7">
+              <%= form.text_field :description, placeholder: "Enter VPC Description...", class: "form-control"  %>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          <%= form.submit value: "Create VPC", class: "btn btn-success", id: 'submit-create-vpc-form' %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,59 @@
+<div class="px-5 container-fluid">
+  <%= render "vpc/createVPCModal" %>
+  <h3 class="pb-1" style="color:white; text-align:center">Manage VPCs</h3>
+  <%if @deleteVPCFail != nil%>
+    <%= @deleteVPCFail%>: there are still instances on this VPC
+  <%end%>
+  <div class="table-responsive" style="max-height:500px;border-radius:10px; white-space:nowrap">
+    <table class="table table-dark table-striped" style="table-layout: auto">
+      <thead>
+        <tr>
+          <th style="font-size: 20px">Name</th>
+          <th>VPC ID</th>
+          <th>Status</th>
+          <th>Description</th>
+          <th>CIDR Block</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if @vpcs.present? %>
+          <% @vpcs.each do |vpc| %>
+            <tr>
+              <td style="font-size: 18px">
+                <% vpc.tags.each do |tag| %>
+                  <% if tag.key == 'Name' %>
+                    <%=tag.value%>
+                  <%end%>
+                <%end%>
+              </td>
+              <td style="font-size: 18px"><%= vpc.id %></td>
+              <td style="font-size: 18px"><%= vpc.state %></td>
+              <td style="font-size: 18px">
+                <% vpc.tags.each do |tag| %>
+                  <% if tag.key == 'Description' %>
+                    <%=tag.value%>
+                  <%end%>
+                <%end%>
+              </td>
+              <td style="font-size: 18px"><%= vpc.cidr_block %></td>
+              <td style="text-align:right">
+                <%= link_to "View", vpc_path(vpc.id), class: "btn btn-secondary mx-3 px-4", id: 'view-vpc'%>
+                <%= link_to "Delete", vpc_path(vpc.id), data: {turbo_method: :delete, turbo_confirm: "Are you sure?"}, class: "btn btn-danger mx-3 px-4"%>
+              </td>
+            </tr>
+          <%end%>
+        <% else %>
+          <tr>
+            <td>No VPCs to Display</td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>

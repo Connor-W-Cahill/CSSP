@@ -1,0 +1,24 @@
+<div class="pt-5 container">
+  <h1>Edit Group: <%= @group.name %></h1>
+  <%= form_for :group, url: group_path,method: :patch, :action => @group.id do |f| %>
+    <%= f.hidden_field :id, value: @group.id %>
+    <div class="row mb-3">
+      <%= f.label :name, "Group Name:", class: "col-sm-2 col-form-label fw-bold" %><br>
+      <div class="col-sm-5">
+        <%= f.text_field :name, value: @group.name, class: "col-sm-5 form-control" %>
+      </div>
+    </div>
+    <div class="row mb-3">
+      <%= f.label :description, "Group Description:", class: "col-sm-2 col-form-label fw-bold" %><br>
+      <div class="col-sm-5">
+        <%= f.text_area :description, value: @group.description, class: "col-sm-5 form-control", rows: 3%>
+      </div>
+    </div>
+    <div class="mb-3" style="text-align: right" >
+      <div class="col-sm-7">
+        <%= link_to "Back", group_path(@group), class: "btn btn-secondary" %>
+        <%= f.submit value: "Update Group", class: "btn btn-success" %>
+      </div>
+    </div>
+  <% end %>
+</div>

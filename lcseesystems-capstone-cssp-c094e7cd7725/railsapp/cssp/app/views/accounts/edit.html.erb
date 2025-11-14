@@ -1,0 +1,59 @@
+<div class="pt-5 container" >
+  <h3 class="py-1" style="color:white; text-align:center"> Editing Account: <%= @user.email %> </h3>
+  <h2 class="fs-5">Group Associations</h2>
+  <div class="table-responsive" style="max-height:500px;border-radius:10px">
+    <table class="table table-dark table-striped" style="table-layout: auto">
+      <thead style="position: sticky; top: 0; z-index: 1;">
+        <tr>
+          <th>Groups</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @groups.each do |group| %>
+          <tr>
+            <td class="align-middle" ><%= group.name %></td>
+            <td style="text-align:right" >
+              <form action="/groups/deleteuser2group" method="post">
+                <!-- Hidden Field storing user id -->
+                <input type="hidden" id="userid" name="userid" value=<%= @user.id %>>
+                <input type="hidden" id="group" name="group" value=<%= group.id %>>
+                <!-- Button to Submit Form -->
+                <%= submit_tag "Remove from Group", data: { turbo_confirm: "Are you sure?" }, class: "btn btn-danger mx-3 px-4"%>
+              </form>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+  <!-- Form built using Rails form and helpers -->
+  <%#= form_with url: "/accounts/createuser2group", method: :post do |form| %  >
+		<%= form.hidden_field "userid", :value => @user.id % >
+		<%= form.collection_select :group, @nongroups.all, :id, :name, options={prompt:"Select Group"},  html_options={class: "form-select"}% >
+		<%= form.submit "Add User to Group", class: "btn btn-success"% >
+	<% end %>
+  <!-- Form to add a user to a group -->
+  <form action="/groups/createuser2group" method="post">
+    <!-- Hidden Field storing user id -->
+    <input type="hidden" id="userid" name="userid" value=<%= @user.id %>>
+    <!-- Select Form -->
+    <div class="d-flex flex-row-reverse mb-3" >
+      <div>
+        <!-- Button to Submit Form -->
+        <button type="submit" class="btn btn-success" style="display: inline">Add User to Group</button>
+      </div>
+      <div class="col-sm-5 pe-3">
+        <select class="form-select" id="group" name="group" style="display: inline" required>
+          <!-- Default Invalid Option -->
+          <option selected disabled value ="">Choose Group...</option>
+          <!-- Create options using ERB -->
+          <% @nongroups.each do |group| %>
+            <option value=<%= group.id %> ><%= group.name %></option>
+          <% end %>
+        </select>
+      </div>
+    </div>
+  </form>
+  <%=link_to "Back", account_path(@user.id), class: "btn btn-secondary", style: "float:right" %>
+</div>

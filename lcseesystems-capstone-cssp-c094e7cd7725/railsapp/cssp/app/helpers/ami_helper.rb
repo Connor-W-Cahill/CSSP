@@ -1,0 +1,2 @@
+module AmiHelper
+end

@@ -1,0 +1,72 @@
+<!--  Modal Activator Buttons -->
+<div class="pt-5 pb-1" style="text-align: right;">
+  <button type="button" class="btn btn-success" style="color: white" data-bs-toggle="modal" data-bs-target="#adduserBackdrop">Add User</button>
+  <button type="button" class="btn btn-success" style="color: white" data-bs-toggle="modal" data-bs-target="#addusersBackdrop">Add Users</button>
+</div>
+<!-- Add User Modal -->
+<div class="modal fade" id="adduserBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="adduserBackdropLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <!-- Modal Header -->
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="adduserBackdropLabel">Add User</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"  aria-label="Close"></button>
+      </div>
+      <!-- Form to Create New User -->
+      <%= form_for :adduser, url: "/accounts", data: {turbo: false} do |f|%>
+        <!-- Modal Body -->
+        <div class="modal-body">
+          <!-- Required Text Fields for User -->
+          <h2 class="fs-4">User Email</h2>
+          <br>
+          <%= f.text_field :email, class: "form-control", required: true, placeholder: "user@example.com" %>
+          <hr>
+          <h2 class="fs-4">User Password</h2>
+          <br>
+          <%= f.password_field :password, class: "form-control", required: true, placeholder: "8 characters minimum" %>
+          <hr>
+        </div>
+        <!-- Modal Footer -->
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          <!-- Button to Submit Form -->
+          <%= f.submit "Add User", class: 'btn btn-success', turbo: false, id: 'submit-add-user-form' %>
+        </div>
+      <%end%>
+    </div>
+  </div>
+</div>
+<!-- Add Users Modal -->
+<div class="modal fade" id="addusersBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="addusersBackdropLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <!-- Modal Header -->
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="addusersBackdropLabel">Add Users</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"  aria-label="Close"></button>
+      </div>
+      <!-- Form to Create New User -->
+      <%= form_for :addusers, url: "/accounts", data: {turbo: false} do |f|%>
+        <!-- Modal Body -->
+        <div class="modal-body">
+          <!-- Required Text Fields for User -->
+          <h2 class="fs-4">User Emails</h2>
+          <br>
+          <%= f.text_area :email, class: "form-control", required: true, placeholder: "Enter a comma separated list" %>
+          <hr>
+          <h2 class="fs-4">Default User Password</h2>
+          <br>
+          <%= f.password_field :password, class: "form-control", required: true, placeholder: "8 characters minimum" %>
+          <hr>
+        </div>
+        <!-- Modal Footer -->
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          <!-- Button to Submit Form -->
+          <%= f.submit "Add User", class: 'btn btn-success', turbo: false, id: 'submit-add-user-form' %>
+        </div>
+      <%end%>
+    </div>
+  </div>
+</div>
+

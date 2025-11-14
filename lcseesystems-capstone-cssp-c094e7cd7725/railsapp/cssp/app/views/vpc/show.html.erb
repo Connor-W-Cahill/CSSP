@@ -1,0 +1,213 @@
+<head>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.2/css/all.min.css" integrity="sha512-1sCRPdkRXhBV2PBLUdRb4tMg1w2YPf37qatUFeS7zlBy7jJI8Lf4VHwWfZZfpXtYSLy85pkm9GaYVYMfw5BC1A==" crossorigin="anonymous" referrerpolicy="no-referrer"/>
+  <%= javascript_include_tag "subnet_mask_validation"%>
+</head>
+<div class="mx-auto pt-auto container-fluid">
+  <h3 class="m-3">Edit VPC: 
+    <% @vpc.tags.each do |tag| %>
+      <% if tag.key == 'Name' %>
+        <%=tag.value%>
+      <%end%>
+    <%end%>
+    <a href="/vpc" type="button" style="float: right;" class="btn btn-secondary">Back</a>
+  </h3>
+  <h5 class="m-3"><strong>VPC ID: </strong> <%=@vpc.id%> </h5>
+  <h4 class="pt-3 px-3" style="color:white; text-align:left">Subnet Listing <%= render "vpc/createSubnetModal", vpc_id: @vpc.id %>  <%= render "vpc/createSubnetAutoModal", vpc_id: @vpc.id %></h4>
+  <div class="container-fluid mt-3">
+    <% if @deleteSubFail != nil%>
+      <%=@deleteSubFail%> has dependencies and cannot be deleted
+    <% end %>
+    <% if @foundCIDR == "no_cidr_found"%>
+      The VPC has no available subnets under that mask
+    <% end %>
+    <div class="table-responsive" style="max-height:25vh;border-radius:10px; white-space:nowrap">
+      <table class="table table-dark table-striped" id="subnet_table" style="table-layout: auto;">
+        <thead>
+          <tr>
+            <th style="font-size: 18px">Name <button id="SortName" onclick="sortTable('subnet_table','SortName',0)" style="background-color:transparent; border:none"><i class="fa-solid fa-angles-down"></i></button></th>
+            <th style="font-size: 18px">Subnet ID <button id="SortSubID" onclick="sortTable('subnet_table','SortSubID',1)" style="background-color:transparent; border:none"><i class="fa-solid fa-angles-down"></i></button></th>
+            <th style="font-size: 18px">Status</th>
+            <th style="font-size: 18px">CIDR Block <button id="SortBlock" onclick="sortTable('subnet_table','SortBlock',3)" style="background-color:transparent; border:none"><i class="fa-solid fa-angles-down"></i></button></th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if @subnets.any? %>
+            <% @subnets.each do |net| %>
+              <tr>
+                <td style="font-size: 18px">
+                  <% net.tags.each do |tag| %>
+                    <% if tag.key == 'Name' %>
+                      <%=tag.value%>
+                    <%end%>
+                  <%end%>
+                </td>
+                <td style="font-size: 18px"><%= net.id %></td>
+                <td style="font-size: 18px"><%= net.state %></td>
+                <td style="font-size: 18px"><%= net.cidr_block %></td>
+                <td style="text-align:right">
+                  <%= link_to "View", vpc_editNet_path(net.id), class: "btn btn-secondary mx-3 px-4"%>
+                  <%= link_to "Delete", vpc_deleteSubnet_path(id: @vpc.id, netid: net.id), data: {turbo_method: :delete, turbo_confirm: "Are you sure?"}, class: "btn btn-danger mx-3 px-4"%>
+                </td>
+              </tr>
+            <% end %>
+          <% else %>
+            <tr>
+              <td>No Subnets to Display</td>
+              <td></td>
+              <td></td>
+              <td></td>
+              <td></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <br>
+  <h4 class="pt-2 px-3" style="color:white; text-align:left">Security Group Listing <%= render "createSecurityGroupModal", vpc_id: @vpc.id %></h4>
+  <h5 class="px-3" style="font-size: large; color:Brown; text-align:left">Traffic Descriptors: -1 = All traffic, port number = -1 for all ports</h5>
+  <div class="container-fluid mt-2">
+    <% if @deleteSGFail != nil%>
+      <%=@deleteSGFail%> has dependencies and cannot be deleted
+    <% end %>
+    <% if @sgDefault != nil%>
+      <%=@sgDefault%>: you cannot delete the default security group
+    <% end %>
+    <% if @sgInternal != nil%>
+      <%=@sgInternal%>: you cannot delete the internal security group
+    <% end %>
+    <div class="table-responsive" style="max-height:25vh;border-radius:10px; white-space:nowrap">
+      <table class="table table-dark table-striped" id="sg_table" style="table-layout: auto;">
+        <thead>
+          <tr>
+            <th style="font-size: 18px">Name <button id="SortSG" onclick="sortTable('sg_table','SortSG',0)" style="background-color:transparent; border:none"><i class="fa-solid fa-angles-down"></i></button></th>
+            <th style="font-size: 18px">Description</th>
+            <th style="font-size: 18px">Security Group ID</th>
+            <th style="font-size: 18px">Inbound Rules</th>
+            <th style="font-size: 18px">Outbound Rules</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if @sg.present? %>
+            <% @sg.each do |sg| %>
+              <tr>
+                <td style="font-size: 14px"><%= sg.group_name %></td>
+                <td style="font-size: 14px"><%= sg.description %></td>
+                <td style="font-size: 14px"><%= sg.id %></td>
+                <td style="font-size: 14px">
+                  <%sg.ip_permissions.each do |element| %>
+                    <% if element.ip_protocol != "icmp" %>
+                      <% if element.ip_protocol != "icmpv6" %>
+                        <%= element.from_port%>-<%=element.to_port%>/
+                      <% end %>
+                    <% end %>
+                    <%= element.ip_protocol %> to 
+                    <% if element.user_id_group_pairs != nil%>
+                      <%= element.user_id_group_pairs.each.map(&:group_id).at(0)%>
+                      <% if element.ip_ranges.each.map(&:cidr_ip).at(0) != nil%> & 
+                      <% end %>
+                    <% end %>
+                    <%= element.ip_ranges.each.map(&:cidr_ip).at(0)%>
+                    <% if element.ipv_6_ranges.each.map(&:cidr_ipv_6).at(0) != nil %>
+                      <% if element.ip_protocol != "icmpv6" %>& 
+                      <% end %>
+                      <%=element.ipv_6_ranges.each.map(&:cidr_ipv_6).at(0)%>
+                    <%end%><br>
+                  <%end%>
+                </td>
+                <td style="font-size: 14px">
+                  <%sg.ip_permissions_egress.each do |element| %>
+                    <% if element.ip_protocol != "icmp" %>
+                      <% if element.ip_protocol != "icmpv6" %>
+                        <%=element.from_port%>-<%=element.to_port%>/
+                      <%end%>
+                    <%end%>
+                    <%= element.ip_protocol %> to 
+                    <% if element.user_id_group_pairs != nil%>
+                      <%=element.user_id_group_pairs.each.map(&:group_id).at(0)%>
+                      <% if element.ip_ranges.each.map(&:cidr_ip).at(0) != nil%> & 
+                      <%end%>
+                    <%end%>
+                    <%=element.ip_ranges.each.map(&:cidr_ip).at(0)%>
+                    <% if element.ipv_6_ranges.each.map(&:cidr_ipv_6).at(0) != nil %>
+                      <% if element.ip_protocol != "icmpv6" %>& 
+                      <%end%>
+                      <%=element.ipv_6_ranges.each.map(&:cidr_ipv_6).at(0)%>
+                    <%end%><br>
+                  <%end%></td>
+                <td style="align-text: right">
+                  <%= link_to "Edit", vpc_editSG_path(sg.id), class: "btn btn-secondary mx-3 px-4"%>
+                  <%= link_to "Delete", vpc_deleteSG_path(id: @vpc.id, sgid: sg.id), data: {turbo_method: :delete, turbo_confirm: "Are you sure?"}, class: "btn btn-danger mx-3 px-4"%>
+                </td>
+              </tr>
+            <%end%>
+          <% else %>
+            <tr>
+              <td>No Security Groups to Display</td>
+              <td></td>
+              <td></td>
+              <td></td>
+              <td></td>
+              <td></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<script>
+  function sortTable(tablename, buttonname, column) {
+    var button = document.getElementById(buttonname);
+    var table, rows, switching, i, x, y, shouldSwitch;
+    table = document.getElementById(tablename);
+    switching = true;
+    /*Make a loop that will continue until
+    no switching has been done:*/
+    while (switching) {
+      //start by saying: no switching is done:
+      switching = false;
+      rows = table.rows;
+      /*Loop through all table rows (except the
+      first, which contains table headers):*/
+      for (i = 1; i < (rows.length - 1); i++) {
+        //start by saying there should be no switching:
+        shouldSwitch = false;
+        /*Get the two elements you want to compare,
+        one from current row and one from the next:*/
+        x = rows[i].getElementsByTagName("TD")[column];
+        y = rows[i + 1].getElementsByTagName("TD")[column];
+
+        //check if the rows should be sorted A-Z or Z-A
+        if (button.innerHTML=="<i class=\"fa-solid fa-angles-down\"></i>") {
+          //check if the two rows should switch place:
+          if (x.innerHTML.toLowerCase() > y.innerHTML.toLowerCase()) {
+            //if so, mark as a switch and break the loop:
+            shouldSwitch = true;
+            break;
+          }
+        }
+        else {
+          //check if the two rows should switch place:
+          if (x.innerHTML.toLowerCase() < y.innerHTML.toLowerCase()) {
+            //if so, mark as a switch and break the loop:
+            shouldSwitch = true;
+            break;
+        }
+        }
+      }
+      if (shouldSwitch) {
+        /*If a switch has been marked, make the switch
+        and mark that a switch has been done:*/
+        rows[i].parentNode.insertBefore(rows[i + 1], rows[i]);
+        switching = true;
+      }
+    }
+
+    //Make button appearance change based on order
+    if (button.innerHTML=="<i class=\"fa-solid fa-angles-down\"></i>") button.innerHTML = "<i class=\"fa-solid fa-angles-up\"></i>";
+    else button.innerHTML = "<i class=\"fa-solid fa-angles-down\"></i>";
+  }
+</script>

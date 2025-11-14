@@ -1,0 +1,41 @@
+<div class="mx-auto pt-auto container-fluid">
+  <h3 class="m-3">Edit Subnet:
+    <% @subnet.tags.each do |tag| %>
+      <% if tag.key == "Name" %>
+        <%= tag.value %>
+      <% end %>
+    <% end %>
+    <%= link_to "Back", { :controller => "vpc", :action => "show", :id => @subnet.vpc_id }, :class => "btn btn-secondary", :style => "float: right;" %>
+  </h3>
+  <h5 class="m-3"> <strong>Subnet ID: </strong> <%= @subnet.id %></h5>
+  <h4 class="pt-3 px-3" style="color:white; text-align:left">Instance Listing</h4>
+  <div class="container-fluid mt-4">
+    <div class="table-responsive" style="max-width:100vh; max-height:100vh; border-radius:10px; white-space:nowrap">
+      <table class="table table-dark table-striped" style="table-layout: auto;">
+        <thead>
+          <tr>
+            <th style="font-size: 18px">Name</th>
+            <th style="font-size: 18px">Subnet ID</th>
+            <th style="font-size: 18px">Status</th>
+            <th style="font-size: 18px">IP Address</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @subnet.instances({ filters: [{ name: "tag:Owner", values: ["cssp"] }] }).each do |inst| %>
+            <tr>
+              <td><%= inst.tags.select { |tag| tag.key == "Description" }.first.try(:value) %></td>
+              <td><%= inst.id %></td>
+              <td><%= inst.state.name %></td>
+              <td><%= inst.public_ip_address %></td>
+              <td style="text-align:right">
+                <%= link_to "Manage Instance", { controller: "instances", action: "show", id: inst.id }, { :class => "btn btn-secondary mx-3 px-4" } %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+    <br>
+  </div>
+</div>

@@ -1,0 +1,85 @@
+<h3 class="pt-5 pb-1" style="color:white; text-align:center">User Information</h3>
+<div class="container">
+  <p>CSSP uses security groups to control access to instances. Security groups are based on your current IP address from the machine where you are signed into CSSP. If you are having trouble connecting to an instance, check that the machine you are connecting from has the same IP address as what is listed in CSSP.</p>
+  <h5><strong>Your Current IP: </strong><%=@user_ip_addr%></h5>
+</div>
+<h3 class="pt-5 pb-1" style="color:white; text-align:center"> Available Instances</h3>
+<div class="container">
+  <div class="table-responsive" style="max-height:300px;border-radius:10px; white-space:nowrap">
+    <table class="table table-dark table-striped" style="table-layout: auto">
+      <thead>
+        <tr>
+          <th style="font-size: 20px">Instance Name</th>
+          <th style="font-size: 20px">Instance ID</th>
+          <th style="font-size: 20px">Time until Auto-Shutdown</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if @user2_instance_maps.present? %>
+          <% @user2_instance_maps.each_with_index do |user2_instance_map, index| %>
+            <tr>
+              <td><%= @ec2.instance(user2_instance_map.instance_id).tags.select { |tag| tag.key == "Description" }.first.try(:value) %></td>
+              <td><%= user2_instance_map.instance_id %></td>
+              <td> <!--My Instances Page Timer-->
+                <% if @ec2.instance(user2_instance_map.instance_id).state.name != "running" %>
+                  00:00:00
+                <% else %>
+                  <% inst_time = @ec2.instance(user2_instance_map.instance_id).launch_time
+                     curr_time = Time.now
+                     inst_total_sec = inst_time.hour * 3600 + inst_time.min * 60 + inst_time.sec
+                     curr_total_sec = curr_time.hour * 3600 + curr_time.min * 60 + curr_time.sec
+                     time_elapsed = curr_total_sec - inst_total_sec
+                     seconds_until_target_time = $INSTANCE_LENGTH * 60 - time_elapsed %>
+                  <%= content_tag(:text, "", data: {
+                                                 controller: "countdown",
+                                                 countdown_target: "countdown",
+                                                 seconds_until_end_value: seconds_until_target_time,
+                                               }) %>
+                <% end %>
+              </td>
+              <td style="text-align:right"><%= link_to "View", user_instance_path(user2_instance_map.instance_id), class: "ms-1 me-3 px-4 btn btn-secondary" %></td>
+            </tr>
+          <% end %>
+        <% else %>
+          <tr>
+            <td>No Instances Available</td>
+            <td></td>
+            <td></td>
+            <td></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<h3 class="mt-5" style="color:white; text-align:center"> Associated Secrets</h3>
+<div class="container ">
+  <div class="table-responsive" style="max-height:300px;border-radius:10px; white-space:nowrap">
+    <table class="table table-dark table-striped">
+      <thead>
+        <tr>
+          <th style="font-size: 20px">Secret Name</th>
+          <th style="font-size: 20px;"></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if @secrets.present? %>
+          <% @secrets.each do |secret| %>
+            <tr>
+              <td><%= secret.first.secret_name %></td>
+              <td class="pe-3" style="text-align: right">
+                <%= render "secretDataModal", secret_id: secret.first.id, secret_data: secret.first.secret_data %>
+              </td>
+            </tr>
+          <% end %>
+        <% else %>
+          <tr>
+            <td>No Secrets Available</td>
+            <td></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>

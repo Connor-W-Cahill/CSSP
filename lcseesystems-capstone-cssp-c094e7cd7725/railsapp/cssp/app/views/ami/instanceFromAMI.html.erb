@@ -1,0 +1,202 @@
+<div class="mx-3 pt-3 container" >
+  <h1>Create Instance From AMI</h1>
+  <div class="row align-items-center">
+    <div class="col">
+      <%= form_for :image, url: "/ami/createInstanceFromAMI" do |form| %>
+        <!-- Name -->
+        <div class="row">
+          <div class="col-sm-4">
+            <h5 class="m-3 p-0"><strong> Instance Name: </strong></h5>
+          </div>
+          <div class="col-sm-5 mt-2 p-0">
+            <%= form.text_field :instname, class: "form-control", placeholder: "Insert Name Here...", required: true %>
+          </div>
+        </div>
+        <!-- AMI ID -->
+        <div class="row">
+          <div class="col-sm-4">
+            <h5 class="m-3 p-0"><strong> AMI ID: </strong></h5>
+          </div>
+          <div class="col-sm-5 mt-2 p-0">
+            <%= form.text_field :id, class: "form-control", placeholder: "Insert ID Here...", required: true %>
+          </div>
+        </div>
+        <!-- Public Key Name -->
+        <div class="row">
+          <div class="col-sm-4">
+            <h5 class="m-3 p-0"><strong>Key Name:</strong></h5>
+          </div>
+          <div class="col-sm-5 mt-2 p-0">
+            <%= form.text_field :name, class: "form-control", placeholder: "Insert Key Name Here...", required: true %>
+          </div>
+        </div>
+        <!-- Public Key Value -->
+        <div class="row">
+          <div class="col-sm-4">
+            <h5 class="m-3 p-0"><strong>Public Key:</strong></h5>
+          </div>
+          <div class="col-sm-5 mt-2 p-0">
+            <%= form.text_area :publicKeyContents, class: "form-control", placeholder: "Insert Public Key Here...", required: true, rows: 3 %>
+          </div>
+        </div>
+        <!-- Instance Type -->
+        <div class="row">
+          <div class="col-sm-4">
+            <h5 class="m-3 p-0"><strong>Instance Type: </strong></h5>
+          </div>
+          <div class="col-sm-5 mt-2 p-0">
+            <select class="form-select" name="image[amiType]" required>
+              <option selected disabled value ="">Choose Type...</option>
+              <option value="t2.micro">t2.micro</option>
+              <option value="t2.medium">t2.medium</option>
+              <option value="t3.micro">t3.micro</option>
+              <option value="t3.medium">t3.medium</option>
+            </select>
+          </div>
+        </div>
+        <!-- Subnet -->
+        <div class="row">
+          <div class="col-sm-4">
+            <h5 class="m-3 p-0"><strong>Subnet: </strong></h5>
+          </div>
+          <div class="col-sm-5 mt-2 p-0">
+            <select class="form-select" name="subnetAssociation" id="subnetAssociation" required onchange="newsubnetform()">
+              <option selected disabled value ="">Choose Subnet...</option>
+              <option value = "newsubnet">Create new subnet</option>
+              <%= @SubnetList.each do |sub| %>
+                <option value = "<%= sub.id %>"><%= sub.id %> | <%= sub.tags.select { |tag| tag.key == "Name" }.first.try(:value) %></option>
+              <% end %>
+            </select>
+          </div>
+          <% if @foundCIDR == "no_cidr_found"%>
+            The VPC has no available subnets under that mask
+          <% end %>
+        </div>
+        <!-- START NEW SUBNET FORM-->
+        <div id="formForSubnet" style="display: none">
+          <!-- VPC -->
+          <div class="row">
+            <div class="col-sm-4"><strong>
+                <%= label_tag :vpcid, "VPC ID:", class: "m-3 p-0 col-form-label" %>
+              </strong>
+            </div>
+            <div class="col-sm-4">
+              <select name="vpcid" id="vpcid" class="form-select">
+                <option selected disabled value ="">Choose VPC...</option>
+                <%= @vpcs.each do |vpc| %>
+                  <option value = "<%= vpc.id %>"><%= vpc.id %> | <%= vpc.tags.select { |tag| tag.key == "Name" }.first.try(:value) %>  </option>
+                <% end %>
+              </select>
+            </div>
+          </div>
+          <!-- Subnet Name -->
+          <div class="row">
+            <div class="col-sm-4"><strong>
+                <%= label_tag :subnet_name, "Subnet Name:", class: "m-3 p-0 col-form-label" %></strong>
+            </div>
+            <div class="col-sm-4">
+              <input type="text" id="subnet_name" name="subnet_name">
+            </div>
+          </div>
+          <!-- Subnet Mask -->
+          <div class="row">
+            <div class="col-sm-4"><strong>
+                <%= label_tag :subnet_mask, "Subnet Mask:", class: "m-3 p-0 col-form-label" %></strong>
+            </div>
+            <div class="col-sm-4">
+              <input type="text" id="subnet_mask" name="subnet_mask">
+            </div>
+          </div>
+          <!-- Closed Checkbox -->
+          <div class="row">
+            <div class="col-sm-4"><strong>
+                <%= label_tag :closed_subnet, "Use Private ACL:", class: "m-3 p-0 col-form-label" %></strong>
+            </div>
+            <div class="col-sm-4">
+              <input type="checkbox" value="1" id="closed_subnet" name="closed_subnet">
+            </div>
+          </div>
+        </div>
+        <!-- END NEW SUBNET FORM-->
+        <div class="row mb-3" style="text-align:center" >
+          <div class="col-sm-5" style="text-align:right">
+            <a href="/ami" type="button" class="ms-4 mt-4 btn btn-secondary">Back</a>
+          </div>
+          <div class="col-sm-5">
+            <%= form.submit "Create Instance", class: "ms-4 mt-4 btn btn-success" %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+    <div class="col">
+      <h3 class="mt-2" style="color:white; text-align:center">Common AMI's</h3>
+      <div class="container ">
+        <div class="table-responsive" style="max-height:25vh;border-radius:10px">
+          <table class="table table-dark table-striped table-bordered">
+            <thead>
+              <tr>
+                <th style="font-size: 20px">Name</th>
+                <th style="font-size: 20px">ID</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>RHEL8</td>
+                <td>ami-0a54aef4ef3b5f881</td>
+              </tr>
+              <tr>
+                <td>SUSE Linux Enterprise Server 15 SP1</td>
+                <td>ami-013d888fbcf1a3962</td>
+              </tr>
+              <tr>
+                <td>Ubuntu Server 18.04 LTS</td>
+                <td>ami-07c1207a9d40bc3bd</td>
+              </tr>
+              <tr>
+                <td>Windows Server 2016 Base</td>
+                <td>ami-0948849b4099e2c82</td>
+              </tr>
+              <tr>
+                <td>Windows Server 2019 Base</td>
+                <td>ami-08f5f3cd3a44fc3c4</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <h3 class="mt-5" style="color:white; text-align:center"> Custom AMI IDs</h3>
+      <div class="container ">
+        <div class="table-responsive" style="max-height:25vh;border-radius:10px">
+          <table class="table table-dark table-striped table-bordered">
+            <thead>
+              <tr>
+                <th style="font-size: 20px">Name</th>
+                <th style="font-size: 20px">ID</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% @AMIList.each do |ami| %>
+                <tr>
+                  <td><%= ami.name %></td>
+                  <td><%= ami.id %></td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  function newsubnetform() {
+    if (document.getElementById("subnetAssociation").value === "newsubnet"){
+      //Show Form for Subnet Creation
+      document.getElementById("formForSubnet").style.display="contents"
+    }
+    else {
+       //Hide Form for Subnet Creation
+      document.getElementById("formForSubnet").style.display="none"
+    }
+  }
+</script>

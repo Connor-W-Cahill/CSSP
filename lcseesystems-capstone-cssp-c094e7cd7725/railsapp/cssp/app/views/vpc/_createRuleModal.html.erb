@@ -1,0 +1,42 @@
+<div class="d-inline ps-3 " style="text-align: right;">
+  <button type="button" class="btn btn-success float-end" style="color: white" data-bs-toggle="modal" data-bs-target="#createRule<%= type %>">Create Rule</button>
+</div>
+<div class="modal fade" id="createRule<%= type %>" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="createRuleBackdropLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" style="color:black; text-align:left;" id="createRuleBackdropLabel">Create Rule</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"  aria-label="Close"></button>
+      </div>
+      <%= form_for :new, url: "/vpc/addRule" do |form| %>
+        <div class="modal-body" style="color:black; text-align:left; font-size: medium; font-weight:400">
+          <%= form.hidden_field :type, value: type %>
+          <%= form.hidden_field :id, :value=>@group.id %>
+          <%= form.hidden_field :cidrip, :value => "0.0.0.0/0" %>
+          <div class="row mb-3">
+            <%= label_tag(:protocolField, "Protocol:") %>
+            <div class="col-sm-5">
+              <%= form.select( :protocolField, options_for_select(["tcp", "udp", "icmp", "-1"]), {}, { class: "form-select" } )%>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <%= label_tag(:fromportField, "From Port:") %>
+            <div class="col-sm-5">
+              <%= form.number_field :fromportField , :in => -1..65535, class: "form-control" %>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <%= label_tag(:toportField, "To Port:") %>
+            <div class="col-sm-5">
+              <%= form.number_field :toportField , :in => -1..65535, class: "form-control" %>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          <%= form.submit :value => "Create Rule", :class => 'btn btn-success' %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

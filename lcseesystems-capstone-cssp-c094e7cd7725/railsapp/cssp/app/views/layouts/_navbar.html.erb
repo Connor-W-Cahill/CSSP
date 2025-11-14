@@ -1,0 +1,79 @@
+<div class="container-fluid">
+  <div class="row flex-nowrap">
+    <div class="col-auto col-md-3 col-xl-2 px-sm-2 px-0 bg-dark">
+      <div class="d-flex flex-column align-items-center align-items-sm-start px-3 pt-2 text-white min-vh-100">
+        <a href="/" class="d-flex align-items-center pb-3 mb-md-0 me-md-auto text-white text-decoration-none">
+          <span class="fs-5 d-none d-sm-inline">Welcome to CSSP</span>
+        </a>
+        <ul class="nav nav-pills flex-column mb-sm-auto mb-0 align-items-center align-items-sm-start" id="menu">
+          <li class="nav-item">
+            <a href="/user_instances" class="nav-link align-middle px-0">
+              <i class="fs-4 bi-house"></i> <span class="ms-1 d-none d-sm-inline">My Instances</span>
+            </a>
+          </li>
+          <% if !User2Group.where(user_id: current_user, group_id: 1).first.nil?%>
+            <li>
+              <a href="#submenu1" data-bs-toggle="collapse" class="nav-link px-0 align-middle">
+                <i class="fs-4 bi-pc-display"></i> <span class="ms-1 d-none d-sm-inline">Instances</span> </a>
+              <ul class="collapse show nav flex-column ms-1" id="submenu1" data-bs-parent="#menu">
+                <li>
+                  <a href="/instances" class="nav-link px-0 bi-gear"> <span class="d-none d-sm-inline">Manage Instances</span></a>
+                </li>
+                <li>
+                  <a href="/instance_maps" class="nav-link px-0 bi-chevron-bar-contract"> <span class="d-none d-sm-inline">Associate Instances</span></a>
+                </li>
+              </ul>
+            </li>
+            <li>
+              <a href="/groups" class="nav-link px-0 align-middle">
+                <i class="fs-4 bi-people"></i> <span class="ms-1 d-none d-sm-inline">Group Management</span></a>
+            </li>
+            <li>
+              <a href="/ami" class="nav-link px-0 align-middle ">
+                <i class="fs-4 bi-motherboard"></i> <span class="ms-1 d-none d-sm-inline">Images</span></a>
+            </li>
+            <li>
+              <a href="/vpc" class="nav-link px-0 align-middle">
+                <i class="fs-4 bi-cloud"></i> <span class="ms-1 d-none d-sm-inline">Manage VPCs</span> </a>
+            </li>
+            <li>
+              <a href="/secrets" class="nav-link px-0 align-middle">
+                <i class="fs-4 bi-key"></i> <span class="ms-1 d-none d-sm-inline">Manage Secrets</span> </a>
+            </li>
+            <li>
+              <a href="/accounts" class="nav-link px-0 align-middle">
+                <i class="fs-4 bi-person-gear"></i> <span class="ms-1 d-none d-sm-inline">Manage Accounts</span> </a>
+            </li>
+          <% end %>
+        </ul>
+        <hr>
+        <div class="dropdown pb-4">
+          <a href="#" class="d-flex align-items-center text-white text-decoration-none dropdown-toggle" id="dropdownUser1" data-bs-toggle="dropdown" aria-expanded="false">
+            <span class="d-none d-sm-inline mx-1"><%= current_user.email %></span>
+          </a>
+          <ul class="dropdown-menu dropdown-menu-dark text-small shadow" aria-labelledby="dropdownUser1">
+            <li><%= button_to "Logout", destroy_user_session_path, data: {turbo: "false"}, method: :delete, class: "dropdown-item", id: 'account-dropdown' %></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <%# Top NavBar %>
+    <div class="col ps-0 " style=" height: auto">
+      <div class="bg-image min-vh-100" style="background-image: url('https://mdbootstrap.com/img/Photos/Others/images/76.jpg'); height: auto">
+        <nav class="navbar" style="background-color:white">
+          <div class="container-fluid">
+            <a class="navbar-brand" href="/">
+              <%= image_tag "design11.png", size: "250x100" %>
+            </a>
+            <h3 class="nav-item me-5" >
+              <a class="nav-link" href="/">About</a>
+            </h3>
+          </div>
+        </nav>
+        <%= yield %>
+        <%# Display Individual Page %>
+        <%# <%= yield %>
+      </div>
+    </div>
+  </div>
+</div>

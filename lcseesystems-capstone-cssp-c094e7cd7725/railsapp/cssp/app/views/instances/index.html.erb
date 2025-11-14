@@ -1,0 +1,182 @@
+<head>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.2/css/all.min.css" integrity="sha512-1sCRPdkRXhBV2PBLUdRb4tMg1w2YPf37qatUFeS7zlBy7jJI8Lf4VHwWfZZfpXtYSLy85pkm9GaYVYMfw5BC1A==" crossorigin="anonymous" referrerpolicy="no-referrer"
+  />
+</head>
+<div class="px-5 container-fluid">
+  <div class="pt-5 pb-1" style="text-align: right;">
+    <%= link_to "Start All", instances_startAll_path(), data: { turbo_method: :post }, class: "mx-1 btn btn-success" %>
+    <%= link_to "Stop All", instances_stopAll_path(), data: { turbo_method: :post }, class: "mx-1 btn btn-warning" %>
+    <%= link_to "Terminate All", instances_terminateAll_path(), data: { turbo_method: :post, turbo_confirm: "Are you sure?" }, class: "btn btn-danger ms-5 me-3 px-4" %>
+  </div>
+  <h3 class="pb-1" style="color:white; text-align:center">Manage Instances</h3>
+  <div class="table-responsive" style="max-height:500px;border-radius:10px; white-space:nowrap">
+    <table class="table table-dark table-striped table-bordered" style="table-layout: auto; " id="master_list">
+      <thead>
+        <tr>
+          <th style="width: 10%; font-size: 20px">User Association <button id="SortUser" onclick="sortTable('master_list','SortUser', 0)" style="background-color:transparent; border:none"><i class="fa-solid fa-angles-down"></i></button></th>
+          <th style="width: 10%; font-size: 20px">Instance Name <button id="SortName" onclick="sortTable('master_list','SortName', 1)" style="background-color:transparent; border:none"><i class="fa-solid fa-angles-down"></i></button></th>
+          <th style="width: 10%; font-size: 20px">Instance ID</th>
+          <th style="width: 5%; font-size: 20px">Status <button id="SortStatus" onclick="sortTable('master_list','SortStatus', 3)" style="background-color:transparent; border:none"><i class="fa-solid fa-angles-down"></i></button></th>
+          <th style="width: 5%; font-size: 20px">Timer</th>
+          <th style="width: 5%; font-size: 20px"></th>
+        </tr>
+      </thead>
+      <tbody>
+      <!--Testing -->
+        <% if @test.present? %>
+          <% @test.each_with_index do |awsinstance, index| %>
+            <tr>
+              <% if !@ID.blank? && @ID.include?(awsinstance.id) %>
+                <% if awsinstance.state.name != "terminated" %>
+                  <!-- Association-->
+                  <% if @user2_instance_maps.present? %>
+                    <% @user2_instance_maps.each do |user2_instance_map| %>
+                      <% if user2_instance_map.instance_id == awsinstance.id %>
+                        <td><%= user2_instance_map.user_email %></td>
+                      <% end %>
+                    <% end %>
+                  <% end %>
+                  <td><%= awsinstance.tags.select { |tag| tag.key == "Description" }.first.try(:value) %></td>
+                  <td><%= awsinstance.id %></td>
+                  <td><%= awsinstance.state.name %></td>
+                  <td><% if awsinstance.state.name != "running" %>
+                      00:00:00
+                    <% else %>
+                      <% inst_time = awsinstance.launch_time
+                         curr_time = Time.now
+                         inst_total_sec = inst_time.hour * 3600 + inst_time.min * 60 + inst_time.sec
+                         curr_total_sec = curr_time.hour * 3600 + curr_time.min * 60 + curr_time.sec
+                         time_elapsed = curr_total_sec - inst_total_sec
+                         seconds_until_target_time = $INSTANCE_LENGTH * 60 - time_elapsed %>
+                        <%= content_tag(:text, "", data: {
+                            controller: "countdown",
+                            countdown_target: "countdown",
+                            seconds_until_end_value: seconds_until_target_time,
+                        }) %>
+                    <% end %>
+                  </td>
+                  <td style="text-align:right">
+                    <%= link_to "Manage", instance_path(awsinstance.id), class: "ms-1 me-3 px-4 btn btn-secondary" %>
+                    <%= link_to "Start", instances_start_path(id: awsinstance.id), data: { turbo_method: :post }, class: "mx-1 px-4 btn btn-success" %>
+                    <%= link_to "Stop", instances_stop_path(id: awsinstance.id), data: { turbo_method: :post }, class: "mx-1 px-4 btn btn-warning" %>
+                    <%= link_to "Terminate", instances_terminate_path(id: awsinstance.id), data: { turbo_method: :post, turbo_confirm: "Are you sure?" }, class: "btn btn-danger ms-5 me-4 px-4" %>
+                  </td>
+        <% end %>
+      <!--Admin Manage Instances Page -->
+        <% else %>
+                <% if awsinstance.state.name != "terminated" %>
+                  <!-- Association-->
+                  <% flag = false %>
+                  <% if @user2_instance_maps.present? %>
+                    <% @user2_instance_maps.each do |user2_instance_map| %>
+                      <% if user2_instance_map.instance_id == awsinstance.id %>
+                        <td><%= user2_instance_map.user_email %></td>
+                        <% flag = true %>
+                      <% end %>
+                    <% end %>
+                    <%if flag == false%>
+                        <td></td>
+                    <% end %>
+                  <% else %>
+                    <td></td>
+                  <% end %>
+                  <td><%= awsinstance.tags.select { |tag| tag.key == "Description" }.first.try(:value) %></td>
+                  <td><%= awsinstance.id %></td>
+                  <td><%= awsinstance.state.name %></td>
+                   <!--Admin Manage Instances Page Timer -->
+                  <td><% if awsinstance.state.name != "running" %>
+                      00:00:00
+                    <% else %>
+                      <% inst_time = awsinstance.launch_time
+                         curr_time = Time.now
+                         inst_total_sec = inst_time.hour * 3600 + inst_time.min * 60 + inst_time.sec
+                         curr_total_sec = curr_time.hour * 3600 + curr_time.min * 60 + curr_time.sec
+                         time_elapsed = curr_total_sec - inst_total_sec
+                         seconds_until_target_time = $INSTANCE_LENGTH * 60 - time_elapsed %>
+                        <%= content_tag(:text, "", data: {
+                            controller: "countdown",
+                            countdown_target: "countdown",
+                            seconds_until_end_value: seconds_until_target_time
+                        })%>
+                    <% end %>
+                  </td>
+                </td>
+                <td style="text-align:right">
+                  <%= link_to "Manage", instance_path(awsinstance.id), class: "ms-1 me-3 px-4 btn btn-secondary" %>
+                  <%= link_to "Start", instances_start_path(id: awsinstance.id), data: { turbo_method: :post }, class: "mx-1 px-4 btn btn-success" %>
+                  <%= link_to "Stop", instances_stop_path(id: awsinstance.id), data: { turbo_method: :post }, class: "mx-1 px-4 btn btn-warning" %>
+                  <%= link_to "Terminate", instances_terminate_path(id: awsinstance.id), data: { turbo_method: :post, turbo_confirm: "Are you sure?" }, class: "btn btn-danger ms-5 me-4 px-4" %>
+                </td>
+              <% end %>
+            <% end %>
+          </tr>
+        <% end %>
+      <% else %>
+        <tr>
+          <td class="align-middle" >No Instances Available</td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>
+</div>
+
+<script>
+function sortTable(tablename, buttonname, column) {
+  var button = document.getElementById(buttonname);
+  var table, rows, switching, i, x, y, shouldSwitch;
+  table = document.getElementById(tablename);
+  switching = true;
+  /*Make a loop that will continue until
+  no switching has been done:*/
+  while (switching) {
+    //start by saying: no switching is done:
+    switching = false;
+    rows = table.rows;
+    /*Loop through all table rows (except the
+    first, which contains table headers):*/
+    for (i = 1; i < (rows.length - 1); i++) {
+      //start by saying there should be no switching:
+      shouldSwitch = false;
+      /*Get the two elements you want to compare,
+      one from current row and one from the next:*/
+      x = rows[i].getElementsByTagName("TD")[column];
+      y = rows[i + 1].getElementsByTagName("TD")[column];
+
+      //check if the rows should be sorted A-Z or Z-A
+      if (button.innerHTML=="<i class=\"fa-solid fa-angles-down\"></i>") {
+        //check if the two rows should switch place:
+        if (x.innerHTML.toLowerCase() > y.innerHTML.toLowerCase()) {
+          //if so, mark as a switch and break the loop:
+          shouldSwitch = true;
+          break;
+        }
+      }
+      else {
+        //check if the two rows should switch place:
+        if (x.innerHTML.toLowerCase() < y.innerHTML.toLowerCase()) {
+          //if so, mark as a switch and break the loop:
+          shouldSwitch = true;
+          break;
+      }
+      }
+    }
+    if (shouldSwitch) {
+      /*If a switch has been marked, make the switch
+      and mark that a switch has been done:*/
+      rows[i].parentNode.insertBefore(rows[i + 1], rows[i]);
+      switching = true;
+    }
+  }
+
+  //Make button appearance change based on order
+  if (button.innerHTML=="<i class=\"fa-solid fa-angles-down\"></i>") button.innerHTML = "<i class=\"fa-solid fa-angles-up\"></i>";
+  else button.innerHTML = "<i class=\"fa-solid fa-angles-down\"></i>";
+}
+
+</script>

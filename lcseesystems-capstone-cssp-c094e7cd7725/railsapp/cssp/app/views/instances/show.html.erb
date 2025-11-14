@@ -1,0 +1,124 @@
+<div class="mx-3 pt-3 container">
+  <h1>Instance Management</h1>
+  <h5 class="m-3"><strong>Name: </strong><%= @awsinstance.tags.select { |tag| tag.key == "Description" }.first.try(:value) %></p>
+  <h5 class="m-3"><strong>ID: </strong><%= @awsinstance.id %></p>
+  <h5 class="m-3"><strong>AMI: </strong><%= @awsinstance.image_id %></h5>
+  <h5 class="m-3"><strong>Type: </strong><%= @awsinstance.instance_type %></h5>
+  <h5 class="m-3"><strong>Status: </strong><%= @awsinstance.state.name %></h5>
+  <h5 class="m-3"><strong>Time Remaining: </strong>
+  <!--Admin Instance Management Page Timer -->
+  <% if @awsinstance.state.name != "running" %>
+      00:00:00
+  <% else %>
+      <% inst_time = @awsinstance.launch_time
+         curr_time = Time.now
+         inst_total_sec = inst_time.hour * 3600 + inst_time.min * 60 + inst_time.sec
+         curr_total_sec = curr_time.hour * 3600 + curr_time.min * 60 + curr_time.sec
+         time_elapsed = curr_total_sec - inst_total_sec
+         seconds_until_target_time = $INSTANCE_LENGTH * 60 - time_elapsed %>
+        <%= content_tag(:text, "", data: {
+                                     controller: "countdown",
+                                     countdown_target: "countdown",
+                                     seconds_until_end_value: seconds_until_target_time,
+                                   }) %>
+  <% end %>          
+  </h5>
+  <h5 class="m-3"><strong>Subnet ID: </strong><%= @awsinstance.subnet_id %></h5>
+  <h5 class="m-3"><strong>Public IP Address: </strong><%= @awsinstance.public_ip_address %></h5>
+  <h5 class="m-3"><strong>Public DNS Name: </strong><%= @awsinstance.public_dns_name %></h5>
+  <h5 class="m-3"><strong>Private IP Address: </strong><%= @awsinstance.private_ip_address %></h5>
+  <h5 class="m-3"><strong>Private DNS Name: </strong><%= @awsinstance.private_dns_name %></h5>
+  <%= link_to "Start", instances_start_path(id: @awsinstance.id), data: { turbo_method: :post }, class: "mx-1 px-4 btn btn-success" %>
+  <%= link_to "Stop", instances_stop_path(id: @awsinstance.id), data: { turbo_method: :post }, class: "mx-1 px-4 btn btn-warning" %>
+  <%= link_to "Terminate", instances_terminate_path(id: @awsinstance.id), data: { turbo_method: :post, turbo_confirm: "Are you sure?" }, class: "btn btn-danger ms-5 me-4 px-4" %>
+  <%= render partial: "createImageModal" %>
+  <%= link_to "View Subnet", vpc_editNet_path(@awsinstance.subnet_id), class: "btn btn-info" %>
+  <a href="/instances" type="button" class="btn btn-secondary">Back</a>
+  <div class="container mt-4">
+    <div class="table-responsive" style="max-height:150px;border-radius:10px; white-space:nowrap">
+      <table class="table table-dark table-striped">
+        <thead>
+          <tr>
+            <th style="font-size: 20px">Users Associated</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if @user2_instance_maps.present? %>
+            <% @user2_instance_maps.each do |user2_instance_map| %>
+              <tr>
+                <td><%= user2_instance_map.user_email %></td>
+                <td style="text-align:right">
+                  <%= link_to "Remove", instance_map_path(user2_instance_map), data: { turbo_method: :delete, turbo_confirm: "Are you sure?" }, class: "btn btn-danger mx-3 px-4" %>
+                </td>
+              </tr>
+            <% end %>
+          <% else %>
+            <tr>
+              <td>No Associated Users</td>
+              <td></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="container mt-1">
+    <div class="table-responsive" style="max-height:150px;border-radius:10px; white-space:nowrap">
+      <table class="table table-dark table-striped">
+        <thead>
+          <tr>
+            <th style="font-size: 20px">Groups Associated</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if @group2.present? %>
+            <% @group2.each do |group| %>
+              <tr>
+                <td><%= Group.where(:id => group.group_id).first.name %></td>
+                <td style="text-align:right">
+                  <%= link_to "Remove", instance_maps_destroyInstance2_path(id: group.id, instance_id: group.instance_id, gid: group.group_id), data: { turbo_method: :delete, turbo_confirm: "Are you sure?" }, class: "btn btn-danger mx-3 px-4" %>
+                </td>
+              </tr>
+            <% end %>
+          <% else %>
+            <tr>
+              <td>No Associated Groups</td>
+              <td></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="container mt-1">
+    <div class="table-responsive" style="max-height:150px;border-radius:10px; white-space:nowrap">
+      <table class="table table-dark table-striped">
+        <thead>
+          <tr>
+            <th style="font-size: 20px">Secrets Associated</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if @secret2.present? %>
+            <% @secret2.each do |secret| %>
+              <tr>
+                <td><%= Secret.where(:id => secret.secret_id).first.secret_name %></td>
+                <td class="pe-3" style="text-align: right">
+                  <%= render "secretDataModal", secret_id: Secret.where(:id => secret.secret_id).first.secret_name, secret_data: Secret.where(:id => secret.secret_id).first.secret_data %>
+                </td>
+              </tr>
+            <% end %>
+          <% else %>
+            <tr>
+              <td>No Associated Secrets</td>
+              <td></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

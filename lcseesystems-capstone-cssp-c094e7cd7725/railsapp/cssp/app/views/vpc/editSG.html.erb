@@ -1,0 +1,163 @@
+<div class="mx-3 pt-3 container" style="min-width:80%">
+  <h1>Edit Security Group: <strong><%=@group.group_name%></strong></h1>
+  <h5 class="m-3"><strong>Security Group ID: </strong><%=@group.id%></h5>
+  <h5 class="m-3 pt-3">Description: <%=@group.description%></h5>
+  <h3 class="pt-4 px-3" style="color:white; text-align:left">Inbound Rules Listing <%= render "createRuleModal", type: "in" %></h3>
+  <h3 class="px-3" style="font-size: large; color:Brown; text-align:left">Traffic Descriptors: -1 = All traffic, port number = -1 for all ports</h3>
+  <div class="container-fluid mt-4">
+    <div class="table-responsive" style="max-height:20vh;border-radius:10px; white-space:nowrap">
+      <table class="table table-dark table-striped">
+        <thead>
+          <tr>
+            <th style="font-size: 18px">Ports</th>
+            <th style="font-size: 18px">Source</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if @group.ip_permissions.any? %>
+            <% @group.ip_permissions.each_with_index do |rule, index| %>
+              <tr>
+                <td>
+                  <%if rule.from_port !=rule.to_port%><%if rule.from_port !=nil%>from <%= rule.from_port %>/<%=rule.ip_protocol%> to<%end%> <%if rule.to_port !=nil%><%= rule.to_port %>/<%=rule.ip_protocol%><%end%><%else%><%if rule.from_port ==nil&& rule.to_port ==nil%>all/<%=rule.ip_protocol%><%end%><%if rule.from_port !=nil&& rule.to_port !=nil%><%=rule.to_port%>/<%=rule.ip_protocol%><%end%><%end%></td>
+                <td>
+                  <% if rule.ip_ranges.at(0) != nil %>
+                    <% if rule.ip_ranges.size > 1 %>
+                      <% rule.ip_ranges.each do |ip| %>
+                        <div><%= ip.cidr_ip %></div>
+                      <% end %>
+                    <% else %>
+                      <%= rule.ip_ranges.at(0).cidr_ip %>
+                    <% end %>
+                    <% if rule.user_id_group_pairs.at(0) != nil %>
+                      & <%= rule.user_id_group_pairs.at(0).group_id %>
+                    <% end %>
+                    <% if rule.ipv_6_ranges.at(0) != nil %>
+                      & <%= rule.ipv_6_ranges.at(0).cidr_ipv_6%>
+                    <% end %>
+                  <% elsif rule.user_id_group_pairs.at(0) != nil %>
+                    <% if rule.user_id_group_pairs.at(0) != nil %>
+                      <%= rule.user_id_group_pairs.at(0).group_id %>
+                    <% end %>
+                    <% if rule.ipv_6_ranges.at(0) != nil %>
+                      & <%= rule.ipv_6_ranges.at(0).cidr_ipv_6 %>
+                    <% end %>
+                  <% elsif rule.ipv_6_ranges.at(0) != nil %>
+                    <%= rule.ipv_6_ranges.at(0).cidr_ipv_6 %>
+                  <% end %>
+                </td>
+                <td>
+                  <% if rule.ip_ranges.at(0) != nil %>
+                    <%= render "vpc/deleteIPv4Modal", index: index, rule: rule, sgid: @group.id, type: "in" %>
+                  <% end %>
+                  <% if rule.ipv_6_ranges.at(0) != nil %>
+                    <%= render "vpc/deleteIPv6Modal", index: index, rule: rule, sgid: @group.id, type: "in6" %>
+                  <% end %>
+                  <% if rule.user_id_group_pairs.at(0) != nil %>
+                    <%= render "vpc/deleteSecurityGroupModal", index: index, rule: rule, sgid: @group.id, type: "ing" %>
+                  <% end %>
+                  <%= render "addIPv4Modal", index: index, rule: rule, gid: @group.id, type: "in" %>
+                  <%= render "addIPv6Modal", index: index, rule: rule, gid: @group.id, type: "in6" %>
+                  <%= render "addSecurityGroupModal", index: index, rule: rule, sgid: @group.id, type: "ing" %>
+                </td>
+              </tr>
+            <%end%>
+          <% else %>
+            <tr>
+              <td>No Inbound Rules</td>
+              <td></td>
+              <td></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <br>
+  <br>
+  <h3 class="px-3" style="color:white; text-align:left">Outbound Rules Listing <%= render "createRuleModal", type: "eg" %></h3>
+  <h3 class="px-3" style="font-size: large; color:Brown; text-align:left">Traffic Descriptors: -1 = All traffic, port number = -1 for all ports</h3>
+  <div class="container-fluid mt-4">
+    <div class="table-responsive" style="max-height:20vh;border-radius:10px; white-space:nowrap">
+      <table class="table table-dark table-striped">
+        <thead>
+          <tr>
+            <th style="font-size: 18px">Ports</th>
+            <th style="font-size: 18px">Destination</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if @group.ip_permissions_egress.any? %>
+            <% @group.ip_permissions_egress.each_with_index do |rule,index| %>
+              <tr>
+                <td>
+                  <%if rule.from_port !=rule.to_port%>
+                    <%if rule.from_port !=nil%>
+                      from <%= rule.from_port %>/<%=rule.ip_protocol%> to
+                    <%end%>
+                    <%if rule.to_port !=nil%>
+                      <%= rule.to_port %>/<%=rule.ip_protocol%>
+                    <%end%>
+                  <%else%>
+                    <%if rule.from_port ==nil&& rule.to_port ==nil%>
+                      all/<%=rule.ip_protocol%>
+                    <%end%>
+                    <%if rule.from_port !=nil&& rule.to_port !=nil%>
+                      <%=rule.to_port%>/<%=rule.ip_protocol%>
+                    <%end%>
+                  <%end%>
+                </td>
+                <td>
+                  <%if rule.ip_ranges.at(0) !=nil%>
+                    <%if rule.ip_ranges.at(0) !=nil%>
+                      <%= rule.ip_ranges.at(0).cidr_ip %>
+                    <%end%>
+                    <%if rule.user_id_group_pairs.at(0) !=nil%>
+                      & <%= rule.user_id_group_pairs.at(0).group_id%>
+                    <%end%>
+                    <%if rule.ipv_6_ranges.at(0) !=nil%>
+                      & <%= rule.ipv_6_ranges.at(0).cidr_ipv_6%>
+                    <%end%>
+                  <%elsif rule.user_id_group_pairs.at(0) !=nil%>
+                    <%if rule.user_id_group_pairs.at(0) !=nil%>
+                      <%= rule.user_id_group_pairs.at(0).group_id%>
+                    <%end%>
+                    <%if rule.ipv_6_ranges.at(0) !=nil%>
+                      & <%= rule.ipv_6_ranges.at(0).cidr_ipv_6%>
+                    <%end%>
+                  <%elsif rule.ipv_6_ranges.at(0) !=nil%>
+                    <%= rule.ipv_6_ranges.at(0).cidr_ipv_6%>
+                  <%end%>
+                </td>
+                <td>
+                  <% if rule.ip_ranges.at(0) != nil %>
+                    <%= render "vpc/deleteIPv4Modal", index: index, rule: rule, sgid: @group.id, type: "eg" %>
+                  <% end %>
+                  <% if rule.ipv_6_ranges.at(0) != nil %>
+                    <%= render "vpc/deleteIPv6Modal", index: index, rule: rule, sgid: @group.id, type: "eg6" %>
+                  <% end %>
+                  <% if rule.user_id_group_pairs.at(0) != nil %>
+                    <%= render "vpc/deleteSecurityGroupModal", index: index, rule: rule, sgid: @group.id, type: "egg"%>
+                  <% end%>
+                  <%= render "addIPv4Modal", index: index, rule: rule, gid: @group.id, type: "eg"  %>
+                  <%= render "addIPv6Modal", index: index, rule: rule, gid: @group.id, type: "eg6" %>
+                  <%= render "addSecurityGroupModal", index: index, rule: rule, sgid: @group.id, type: "egg" %>
+                </td>
+              </tr>
+            <%end%>
+          <% else %>
+            <tr>
+              <td>No Outbound Rules</td>
+              <td></td>
+              <td></td>
+            </tr>
+          <%end %>
+        </tbody>
+      </table>
+    </div>
+    <div class="pt-3">
+      <a href="/vpc/<%= @vpc.id %>" type="button" class="btn btn-secondary">Back</a>
+    </div>
+  </div>
+</div>

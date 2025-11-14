@@ -1,0 +1,38 @@
+<div class="d-inline ps-3" style="text-align: right">
+  <button type="button" class="btn btn-success float-end mx-3" style="color: white" data-bs-toggle="modal" data-bs-target="#createSubnetAutoBackdrop">Auto Subnet</button>
+</div>
+<div class="modal fade" id="createSubnetAutoBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="createSubnetAutoBackdropLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" style="color:black; text-align:left;" id="createSubnetAutoBackdropLabel">Create Subnet</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"  aria-label="Close"></button>
+      </div>
+      <%= form_for :auto_subnet, url: "/vpc/createSubnetAutoNet" do |f| %>
+        <div class="modal-body" id="auto_subnet" style="color:black; text-align:left; font-size: medium; font-weight:400">
+          <div class="row mb-3">
+            <%= f.label :subnet_name, "Subnet Name:", class: "col-sm-4 col-form-label" %>
+            <div class="col-sm-7">
+              <%= f.text_field :subnet_name, placeholder: "Enter Subnet Name...", class: "form-control" %>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <%= f.label :subnet_mask, "Subnet Mask:", class: "col-sm-4 col-form-label" %>
+            <div class="col-sm-7">
+              <%= f.text_field :subnet_mask, placeholder: "Enter Subnet Mask...", class: "form-control", id: "subnet_mask_input" %>
+              <p id="subnet_mask_error_message" class="text-danger"></p>
+            </div>
+          </div>
+          <div>
+            <%= f.label :closed_subnet, "Use Private ACL:", class: "col-sm-4 col-form-label" %>
+            <%= f.check_box :closed_subnet %>
+          </div>
+        </div>
+        <%= f.hidden_field :vpcid, :value => vpc_id %>
+        <div class="modal-footer">
+          <%= f.submit value: "Create Subnet", class: "btn btn-success", id: "submit-create-subnet-auto-form" %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

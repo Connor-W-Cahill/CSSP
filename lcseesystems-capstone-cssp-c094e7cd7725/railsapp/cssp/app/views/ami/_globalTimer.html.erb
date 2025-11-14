@@ -1,0 +1,33 @@
+<!--  Modal Activator Button -->
+<button type="button" class="btn btn-success" style="color: white" data-bs-toggle="modal" data-bs-target="#setGlobalTimerBackdrop">Set Global Timer</button>
+<!-- Create Image Modal -->
+<div class="modal fade" id="setGlobalTimerBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="setGlobalTimerBackdropLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <!-- Modal Header -->
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="setGlobalTimerBackdropLabel">Set Global Timer</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"  aria-label="Close"></button>
+      </div>
+      <!-- Form to Create New User -->
+      <%= form_for :timer, url: "/ami/setGlobalTimer", data: {turbo: false} do |f|%>
+        <!-- Modal Body -->
+        <div class="modal-body">
+          <!-- Required Text Fields for User -->
+          <h2 class="fs-4">Timer Length</h2>
+          <br>
+          <%= f.text_field :length, class: "form-control", required: true, placeholder: "Enter in Minutes only" %>
+        </div>
+        <!-- Modal Footer -->
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          <!-- Button to Submit Form -->
+          <%= f.submit "Reset Global Timer", class: 'btn btn-success', turbo: false, id: 'submit-global-timer-form' %>
+        </div>
+      <%end%>
+    </div>
+  </div>
+</div>
+
+
+

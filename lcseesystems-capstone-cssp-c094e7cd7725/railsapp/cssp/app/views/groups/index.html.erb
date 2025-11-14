@@ -1,0 +1,34 @@
+<div class="pt-5 container ">
+  <%= render "createGroupModal" %>
+  <h3 class="pb-1" style="color:white; text-align:center"> Group Management</h3>
+  <!-- Table Displaying a list of Groups -->
+  <div class="table-responsive" style="max-height:500px;border-radius:10px; white-space:nowrap">
+    <table class="table table-dark table-striped" style="table-layout: auto">
+      <thead>
+        <tr>
+          <th style="font-size: 20px">Group Name</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if @groups.present? %>
+          <% @groups.sort_by { |group| group.name }.each do |group| %>
+            <tr>
+              <td class="align-middle"><%= group.name %></td>
+              <td style="text-align:right">
+                <%= link_to "Show", group_path(group), class: "btn btn-info mx-3 px-4" %>
+                <%= link_to "Edit", edit_group_path(group), class: "btn btn-secondary mx-3 px-4" %>
+                <%= link_to "Delete Group", group_path(group), data: { turbo_method: :delete, turbo_confirm: "Are you sure?" }, class: "btn btn-danger mx-3 px-4", id: "delete-group" %>
+              </td>
+            </tr>
+          <% end %>
+        <% else %>
+          <tr>
+            <td class="align-middle">No Groups to Display</td>
+            <td></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>

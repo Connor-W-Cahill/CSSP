@@ -1,0 +1,38 @@
+<div class="d-inline ps-3 " style="text-align: right;">
+  <button type="button" class="btn btn-success float-end" style="color: white" data-bs-toggle="modal" data-bs-target="#createSubnetBackdrop">Create Subnet</button>
+</div>
+<div class="modal fade" id="createSubnetBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="createSubnetBackdropLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" style="color:black; text-align:left;" id="createSubnetBackdropLabel">Create Subnet</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"  aria-label="Close"></button>
+      </div>
+      <%= form_for :net, url: "/vpc/createSubnet" do |form| %>
+        <div class="modal-body" style="color:black; text-align:left; font-size: medium; font-weight:400">
+          <div class="row mb-3">
+            <%= form.label :name, "Subnet Name:", class: "col-sm-4 col-form-label" %>
+            <div class="col-sm-7">
+              <%= form.text_field :name, placeholder: "Enter Subnet Name...", class: "form-control" %>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <%= form.label :cidr, "CIDR Range:", class: "col-sm-4 col-form-label" %>
+            <div class="col-sm-7">
+              <%= form.text_field :cidr, placeholder: "Enter Subnet CIDR Range...", class: "form-control" %>
+            </div>
+          </div>
+          <div>
+            <%= form.label :closed, "Close Access:", class: "col-sm-4 col-form-label" %>
+            <%= form.check_box :closed %>
+          </div>
+        </div>
+        <%= form.hidden_field :vpcid, :value => vpc_id %>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          <%= form.submit value: "Create Subnet", class: "btn btn-success", id: "submit-create-subnet-form" %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

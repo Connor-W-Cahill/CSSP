@@ -1,0 +1,101 @@
+<div class="pt-5 container" >
+  <h3 class="py-1" style="color:white; text-align:center">Viewing Account: <%= @user.email %> </h3>
+  <div class="d-flex justify-content-between">
+    <%= link_to "Back", accounts_path(), class: "btn btn-secondary" %>
+    <div>
+      <%= link_to "Edit", edit_account_path(@user.id), class: "btn btn-secondary" %>
+      <%= link_to "Delete User", account_path(@user), data: { turbo_method: :delete, turbo_confirm: "Are you sure?" }, class: "btn btn-danger" %>
+    </div>
+  </div>
+  <h2 class="fs-5">Associations</h2>
+  <!-- Instances Associated to the User -->
+  <div class="table-responsive" style="max-height:500px;border-radius:10px">
+    <table class="table table-dark table-striped" style="table-layout: auto">
+      <thead style="position: sticky; top: 0; z-index: 1;">
+        <tr>
+          <th>Instances</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if @instances2user.present? %>
+          <% @instances2user.each do |instance2user| %>
+            <tr>
+              <td><%= instance2user.instance_id %></td>
+              <td style="text-align:right">
+                <%= link_to "Remove Association", instance_map_path(instance2user), data: { turbo_method: :delete, turbo_confirm: "Are you sure?" }, class: "btn btn-danger mx-3 px-4" %>
+              </td>
+            </tr>
+          <% end %>
+        <% else %>
+          <tr>
+            <td>No Instances for Current User</td>
+            <td></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+  <!-- Groups the User is a member of -->
+  <div class="table-responsive" style="max-height:500px;border-radius:10px">
+    <table class="table table-dark table-striped" style="table-layout: auto">
+      <thead style="position: sticky; top: 0; z-index: 1;">
+        <tr>
+          <th>Groups</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if @groups.present? %>
+          <% @groups.each do |group| %>
+            <tr>
+              <td class="align-middle" ><%= group.name %></td>
+              <td style="text-align:right" >
+                <form action="/groups/deleteuser2group" method="post">
+                  <!-- Hidden Field storing user id -->
+                  <input type="hidden" id="userid" name="userid" value=<%= @user.id %>>
+                  <input type="hidden" id="group" name="group" value=<%= group.id %>>
+                  <!-- Button to Submit Form -->
+                  <%= submit_tag "Remove from Group", data: { turbo_confirm: "Are you sure?" }, class: "btn btn-danger mx-3 px-4" %>
+                </form>
+              </td>
+            </tr>
+          <% end %>
+        <% else %>
+          <tr>
+            <td class="align-middle" >No Groups for Current User</td>
+            <td></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+  <!-- Secrets Associated to the User -->
+  <div class="table-responsive" style="max-height:500px;border-radius:10px">
+    <table class="table table-dark table-striped" style="table-layout: auto">
+      <thead style="position: sticky; top: 0; z-index: 1;">
+        <tr>
+          <th>Secrets through Account</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if @secrets2user.present? %>
+          <% @secrets2user.each do |secret| %>
+            <tr>
+              <td class="align-middle" ><%= secret.secret_name %></td>
+              <td style="text-align:right" >
+                <%= link_to "Remove Association", secrets_delAssocUser_path(id: secret.id), data: { turbo_method: :post, turbo_confirm: "Are you sure?" }, class: "btn btn-danger mx-3 px-4" %>
+              </td>
+            </tr>
+          <% end %>
+        <% else %>
+          <tr>
+            <td class="align-middle" >No Secrets for Current User</td>
+            <td></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>

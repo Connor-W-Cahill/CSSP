@@ -1,0 +1,63 @@
+<div class="pt-5 pb-1" style="text-align: right;">
+  <button type="button" onclick="myfunction()" class="btn btn-success" style="color: white" data-bs-toggle="modal" data-bs-target="#staticBackdrop">Create New Instance Mapping</button>
+</div>
+<div class="modal fade" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="staticBackdropLabel">Instance Mapping</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"  aria-label="Close"></button>
+      </div>
+      <%= form_for :instance_map, url: "/instance_maps/create", data: {turbo: false} do |form| %>
+        <div class="modal-body">
+          <div class="col-md-4">
+            <label for="validationCustom01" class="form-label">Type</label>
+            <select class="form-select" id="choice1" onchange="myfunction()" name="groupinstance">
+              <option selected="selected" value="User">User</option>
+              <option value="Group">Group</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label for="validationCustom02" class="form-label">User/Group Name</label>
+            <select class="form-select" id="choice2" name="instance_map[user_email]">
+              <option selected disabled value ="">Choose...</option>
+              <%= @Users.each do |user| %>
+                <option value="<%= user.email %>"><%= user.email %></option>
+              <% end %>
+            </select>
+            <select class="form-select" id="choice3" name="instance2_group" required>
+              <%= @Groups.each do |group| %>
+                <option value="<%= group.id %>"><%= group.name %></option>
+              <% end %>
+            </select>
+          </div>
+          <div class="col-md-7">
+            <label for="validationCustom03" class="form-label">Instance ID</label>
+            <select class="form-select" id="validationCustom03" name="instance_map[instance_id]" required>
+              <option selected disabled value="">Choose...</option>
+              <%= @awsinstances.each do |awsinstance| %>
+                <option value="<%= awsinstance.id %>"><%= awsinstance.id %> | <%=awsinstance.tags.select { |tag| tag.key == "Description" }.first.try(:value)%> &nbsp</option>
+              <% end %>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          <%= form.submit "Create Association", class: 'btn btn-success' %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>
+<script>
+  function myfunction() {
+      if( document.getElementById("choice1").value === "User" ) {
+          document.getElementById("choice2").style.display="block"
+          document.getElementById("choice3").style.display="none"
+      }
+      if( document.getElementById("choice1").value === "Group" ) {
+          document.getElementById("choice3").style.display="block"
+          document.getElementById("choice2").style.display="none"
+      }
+  }
+</script>

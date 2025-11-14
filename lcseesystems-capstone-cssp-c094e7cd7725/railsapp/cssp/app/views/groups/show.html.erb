@@ -1,0 +1,70 @@
+<div class="pt-5 container">
+  <h2 class="pb-1" style="color:white; text-align:center">Viewing Group: <%= @group.name %></h2>
+  <br>
+  <div style="text-align:right">
+    <%= link_to "Back", groups_path(), class:"btn btn-secondary"%>
+  </div>
+  <br>
+  <!-- Form to add Users to Group -->
+  <form action="/groups/createuser2group" method="post">
+    <!-- ID for Group the users will be added to -->
+    <input type="hidden" id="group" name="group" value=<%= @group.id %>>
+    <div class="d-flex flex-row-reverse mb-3" >
+      <div>
+        <!-- Button to Submit Form -->
+        <button type="submit" class="btn btn-success" style="display: inline">Add User to Group</button>
+      </div>
+      <div class="col-sm-2 pe-3">
+        <!-- Datalist Option to select Users -->
+        <input class="form-control" list="datalistOptions" id="dataList" placeholder="Search Users..." style="width: 200px" name="userid" autocomplete="off" >
+        <datalist id="datalistOptions">
+          <% @nonmembers.each do |nonmember| %>
+            <option value=<%= nonmember.id %>><%= nonmember.email %></option>
+            <% end %>
+          </datalist>
+        </div>
+        <div class="col"style="margin-top: 5px">
+          <strong>Description:</strong> <%= @group.description %>
+        </div>
+      </div>
+    </form>
+    <div class="table-responsive" style="max-height:500px;border-radius:10px">
+      <table class="table table-dark table-striped" style="table-layout: auto">
+        <thead>
+          <tr>
+            <th style="font-size: 20px">Number</th>
+            <th style="font-size: 20px">User Email</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if @members.present? %>
+            <% count = 1 %>
+            <% @members.sort_by{ |user| user.email}.each do |member| %>
+              <tr>
+                <td><%= count %></td>
+                <td class="align-middle" ><%= member.email %></td>
+                <td style="text-align:right" >
+                  <!-- Form to remove user from group -->
+                  <form action="/groups/deleteuser2group" method="post">
+                    <!-- Hidden Fields storing user id and group id -->
+                    <input type="hidden" id="userid" name="userid" value=<%= member.user_id %>>
+                    <input type="hidden" id="group" name="group" value=<%= member.group_id %>>
+                    <!-- Button to Submit Form -->
+                    <%= submit_tag "Remove from Group", data: { turbo_confirm: "Are you sure?" }, class: "btn btn-danger mx-3 px-4"%>
+                  </form>
+                </td>
+              </tr>
+              <% count = count + 1 %>
+            <% end %>
+          <% else %>
+            <tr>
+              <td class="align-middle" >No Users for Current Group</td>
+              <td></td>
+              <td></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>

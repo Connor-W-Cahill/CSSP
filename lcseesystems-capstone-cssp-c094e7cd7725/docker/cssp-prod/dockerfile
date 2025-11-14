@@ -1,0 +1,51 @@
+# Dockerfile to build a ruby on rails development environment
+# 	with support for capybara and rspec
+
+# Ubuntu 22.04 as base
+FROM ubuntu:22.04
+
+ARG DEBIAN_FRONTEND=noninteractive
+
+# Use Bash as shell
+SHELL ["/bin/bash", "-c"]
+
+# Install Necessary APT Packages
+RUN apt-get update && apt-get install -y \
+	nodejs \
+	ruby-full \
+	sqlite3 \ 
+	bash \
+	tzdata \
+	build-essential \
+	libsqlite3-dev \
+	libpq-dev \
+	redis-server \
+	memcached \
+	imagemagick \
+	ffmpeg \
+	mupdf \
+	mupdf-tools \
+	libxml2-dev \
+	curl \
+	awscli \
+	cron
+
+# Install Yarn
+RUN curl -sS https://dl.yarnpkg.com/debian/pubkey.gpg | apt-key add -
+RUN echo "deb https://dl.yarnpkg.com/debian/ stable main" | tee /etc/apt/sources.list.d/yarn.list
+RUN apt update && apt install yarn
+
+# Install Ruby Bundler
+RUN gem install bundler
+
+# Create mountpoint
+RUN mkdir /railsapp
+
+ADD cssp.tar.bz2 /railsapp
+
+WORKDIR /railsapp/cssp
+
+ADD run-cssp-prod.sh /usr/bin/run-cssp-prod.sh
+
+RUN ./scripts/setup-prod.sh
+

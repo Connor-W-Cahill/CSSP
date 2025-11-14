@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>CSSP</title>
+    <%=favicon_link_tag asset_path('favicon.ico')%>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+  <body>
+    <% if user_signed_in? %>
+      <%= render "layouts/navbar" %>
+    <% else %>
+      <div class="bg-image min-vh-100" style="background-image: url('https://mdbootstrap.com/img/Photos/Others/images/76.jpg'); height: auto">
+        <%= yield %>
+      </div>
+    <% end %>
+  </body>
+</html>

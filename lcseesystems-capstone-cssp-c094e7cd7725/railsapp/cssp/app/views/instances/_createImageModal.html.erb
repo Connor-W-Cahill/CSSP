@@ -1,0 +1,38 @@
+<!--  Modal Activator Button -->
+<button type="button" class="btn btn-warning" style="color: black" data-bs-toggle="modal" data-bs-target="#createImageBackdrop">Create Image</button>
+<!-- Create Image Modal -->
+<div class="modal fade" id="createImageBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="createImageBackdropLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <!-- Modal Header -->
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="createImageBackdropLabel">Create Image</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"  aria-label="Close"></button>
+      </div>
+      <!-- Form to Create New User -->
+      <%= form_for :image, url: "/ami/createImage", data: {turbo: false} do |f|%>
+        <!-- Modal Body -->
+        <div class="modal-body">
+          <%= f.hidden_field :id, value: @awsinstance.id %>
+          <!-- Required Text Fields for User -->
+          <h2 class="fs-4">AMI Name</h2>
+          <br>
+          <%= f.text_field :name, class: "form-control", required: true, placeholder: "Choose a good name, you won't be able to change it" %>
+          <hr>
+          <h2 class="fs-4">AMI Description</h2>
+          <br>
+          <%= f.text_area :description, class: "form-control", required: false, placeholder: "This is a nice description" %>
+          <hr>
+        </div>
+        <!-- Modal Footer -->
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          <!-- Button to Submit Form -->
+          <%= f.submit "Create Image", class: 'btn btn-success', turbo: false, id: 'submit-image-create-form' %>
+        </div>
+      <%end%>
+    </div>
+  </div>
+</div>
+
+

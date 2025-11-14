@@ -1,0 +1,36 @@
+# This dockerfile is built to run tests.
+# It currently does not work.
+# I was running into issues with geckodriver.
+# This dockerfile was also built to run in the project root, so moving it to this folder will cause it not to even run.
+
+# --- BUILD ---
+# docker build -t <tag_name> <dockerfile_path>
+# e.g., docker build -t "cssp_test" .
+
+# --- RUN ---
+# docker run -t <tag_name> --env-file <env_file_path>
+# e.g., docker run -t "cssp_test" --env-file .env
+
+FROM ruby:3.0.2-bullseye
+
+# Install dependencies
+RUN apt-get update -qq && apt-get install -y \
+  build-essential \
+  nodejs \
+  xvfb \
+  wget
+
+# Install geckodriver
+RUN wget -O /usr/bin/geckodriver https://github.com/mozilla/geckodriver/releases/download/v0.30.0/geckodriver-v0.30.0-linux64.tar.gz && \
+    tar -xvzf /usr/bin/geckodriver && \
+    chmod +x /usr/bin/geckodriver
+
+COPY ../railsapp/cssp/Gemfile Gemfile.lock ./
+
+RUN bundle install
+
+COPY ../railsapp/cssp .
+
+CMD xvfb-run --server-args="-screen 0 1280x800x24" rspec spec/features
+
+WORKDIR /railsapp

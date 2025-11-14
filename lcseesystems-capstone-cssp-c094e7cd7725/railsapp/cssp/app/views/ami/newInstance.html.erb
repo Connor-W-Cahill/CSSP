@@ -1,0 +1,720 @@
+<div class="mx-3 pt-3 container">
+  <div class="container">
+    <h1>Create Instance</h1>
+    <!--START INSTANCE FOR -->
+    <div class="row mb-3">
+      <label for="choice" class="col-sm-2 col-form-label">Instance For: </label>
+      <div class="col-sm-3">
+        <select class="form-select" id="choice" aria-label="choice" onchange="myfunction()" required>
+          <option selected="selected" value="user">User</option>
+          <option value="group">Group</option>
+        </select>
+      </div>
+    </div>
+    <!--START USER FORM -->
+    <div id="formForUser" style="display: contents">
+      <%= form_tag("/ami/newUser") do %>
+        <!-- Name -->
+        <div class="row mb-3">
+          <div class="col-sm-2">
+            <%= label_tag :instname, "Name:", class: "col-sm-4 col-form-label" %>
+          </div>
+          <div class="col-sm-3">
+            <input type="text" id="instname" name="instname" placeholder="Enter Instance Name...">
+          </div>
+          <!-- Additonal Instance Names -->
+          <div class="formAddInstUser row mb-3" style="display: none;">
+            <!-- Name -->
+            <div class="col-sm-3">
+              <input type="text" id="instname2" name="instname2" placeholder="Enter Instance Name 2...">
+            </div>
+            <div class="col-sm-3">
+              <input type="text" id="instname3" name="instname3" placeholder="Enter Instance Name 3...">
+            </div>
+            <div class="col-sm-3 offset-md-2">
+              <input type="text" id="instname4" name="instname4" placeholder="Enter Instance Name 4...">
+            </div>
+            <div class="col-sm-3">
+              <input type="text" id="instname5" name="instname5" placeholder="Enter Instance Name 5...">
+            </div>
+            <div class="col-sm-3">
+              <input type="text" id="instname6" name="instname6" placeholder="Enter Instance Name 6...">
+            </div>
+          </div>
+        </div>
+        <!-- User -->
+        <div class="row mb-3">
+          <div class="col-sm-2">
+            <%= label_tag :user_email, "User:", class: "col-sm-4 col-form-label" %>
+          </div>
+          <div class="col-sm-3">
+            <select name="instanceAssociation" id="instanceAssociation" class="form-select">
+              <option selected disabled value ="">Choose User...</option>
+              <%= @Users.sort_by { |user| user.email }.each do |user| %>
+                <option value = "<%= user.email %>"><%= user.email %></option>
+              <% end %>
+            </select>
+          </div>
+        </div>
+        <!--Instance Type -->
+        <div class="row mb-3">
+          <div class="col-sm-2">
+            <label class="col-sm-4 col-form-label">Instance Type:</label>
+          </div>
+          <div class="col-sm-3">
+            <select class="form-select" name="amiType" id="amiType">
+              <option selected disabled value ="">Choose Type...</option>
+              <option value="t2.micro">t2.micro</option>
+              <option value="t2.medium">t2.medium</option>
+              <option value="t3.micro">t3.micro</option>
+              <option value="t3.medium">t3.medium</option>
+            </select>
+          </div>
+          <!-- Additonal Instance Types -->
+          <div class="formAddInstUser row mb-3" style="display: none;">
+            <div class="col-sm-3">
+              <select class="form-select" name="amiType2" id="amiType2">
+                <option selected disabled value ="">Choose Type 2...</option>
+                <option value="t2.micro">t2.micro</option>
+                <option value="t2.medium">t2.medium</option>
+                <option value="t3.micro">t3.micro</option>
+                <option value="t3.medium">t3.medium</option>
+              </select>
+            </div>
+            <div class="col-sm-3">
+              <select class="form-select" name="amiType3" id="amiType3">
+                <option selected disabled value ="">Choose Type 3...</option>
+                <option value="t2.micro">t2.micro</option>
+                <option value="t2.medium">t2.medium</option>
+                <option value="t3.micro">t3.micro</option>
+                <option value="t3.medium">t3.medium</option>
+              </select>
+            </div>
+            <div class="col-sm-3 offset-md-2">
+              <select class="form-select" name="amiType4" id="amiType4">
+                <option selected disabled value ="">Choose Type 4...</option>
+                <option value="t2.micro">t2.micro</option>
+                <option value="t2.medium">t2.medium</option>
+                <option value="t3.micro">t3.micro</option>
+                <option value="t3.medium">t3.medium</option>
+              </select>
+            </div>
+            <div class="col-sm-3">
+              <select class="form-select" name="amiType5" id="amiType5">
+                <option selected disabled value ="">Choose Type 5...</option>
+                <option value="t2.micro">t2.micro</option>
+                <option value="t2.medium">t2.medium</option>
+                <option value="t3.micro">t3.micro</option>
+                <option value="t3.medium">t3.medium</option>
+              </select>
+            </div>
+            <div class="col-sm-3">
+              <select class="form-select" name="amiType6" id="amiType6">
+                <option selected disabled value ="">Choose Type 6...</option>
+                <option value="t2.micro">t2.micro</option>
+                <option value="t2.medium">t2.medium</option>
+                <option value="t3.micro">t3.micro</option>
+                <option value="t3.medium">t3.medium</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <!-- AMI -->
+        <div class="row mb-3">
+          <div class="col-sm-2">
+            <%= label_tag :selectedAMI, "Machine Image:", class: "col-sm-4 col-form-label" %>
+          </div>
+          <div class="col-sm-3">
+            <select name="selectedAMI" id="selectedAMI" class="form-select" >
+              <option selected disabled value ="">Choose AMI...</option>
+              <%= @AMIList.sort_by { |ami| ami.tags.select { |tag| tag.key == "Name" }.first.try(:value) }.each do |ami| %>
+                <% if ami.id == params[:id] %>
+                  <option style="text-align: justify" value="<%= ami.id %>" selected ><%= ami.id %> &nbsp|&nbsp <%= ami.tags.select { |tag| tag.key == "Name" }.first.try(:value) %> &nbsp</option>
+                <% elsif params[:id] == nil %>
+                  <option style="text-align: justify" value="<%= ami.id %>"><%= ami.id %> &nbsp|&nbsp <%= ami.tags.select { |tag| tag.key == "Name" }.first.try(:value) %>&nbsp</option>
+                <% end %>
+              <% end %>
+            </select>
+          </div>
+          <!-- Additional AMI -->
+          <div class="formAddInstUser row mb-3" style="display: none">
+            <!-- AMI2 -->
+            <div class="col-sm-3">
+              <select name="selectedAMI2" id="selectedAMI2" class="form-select" >
+                <option selected disabled value ="">Choose AMI 2...</option>
+                <%= @AMIList.sort_by { |ami| ami.tags.select { |tag| tag.key == "Name" }.first.try(:value) }.each do |ami| %>
+                  <% if ami.id == params[:id] %>
+                    <option style="text-align: justify" value="<%= ami.id %>" selected ><%= ami.id %> &nbsp|&nbsp <%= ami.tags.select { |tag| tag.key == "Name" }.first.try(:value) %> &nbsp</option>
+                  <% elsif params[:id] == nil %>
+                    <option style="text-align: justify" value="<%= ami.id %>"><%= ami.id %> &nbsp|&nbsp <%= ami.tags.select { |tag| tag.key == "Name" }.first.try(:value) %>&nbsp</option>
+                  <% end %>
+                <% end %>
+              </select>
+            </div>
+            <!-- AMI3 -->
+            <div class="col-sm-3">
+              <select name="selectedAMI3" id="selectedAMI3" class="form-select" >
+                <option selected disabled value ="">Choose AMI 3...</option>
+                <%= @AMIList.sort_by { |ami| ami.tags.select { |tag| tag.key == "Name" }.first.try(:value) }.each do |ami| %>
+                  <% if ami.id == params[:id] %>
+                    <option style="text-align: justify" value="<%= ami.id %>" selected ><%= ami.id %> &nbsp|&nbsp <%= ami.tags.select { |tag| tag.key == "Name" }.first.try(:value) %> &nbsp</option>
+                  <% elsif params[:id] == nil %>
+                    <option style="text-align: justify" value="<%= ami.id %>"><%= ami.id %> &nbsp|&nbsp <%= ami.tags.select { |tag| tag.key == "Name" }.first.try(:value) %>&nbsp</option>
+                  <% end %>
+                <% end %>
+              </select>
+            </div>
+            <!-- AMI4 -->
+            <div class="col-sm-3 offset-md-2">
+              <select name="selectedAMI4" id="selectedAMI4" class="form-select" >
+                <option selected disabled value ="">Choose AMI 4...</option>
+                <%= @AMIList.sort_by { |ami| ami.tags.select { |tag| tag.key == "Name" }.first.try(:value) }.each do |ami| %>
+                  <% if ami.id == params[:id] %>
+                    <option style="text-align: justify" value="<%= ami.id %>" selected ><%= ami.id %> &nbsp|&nbsp <%= ami.tags.select { |tag| tag.key == "Name" }.first.try(:value) %> &nbsp</option>
+                  <% elsif params[:id] == nil %>
+                    <option style="text-align: justify" value="<%= ami.id %>"><%= ami.id %> &nbsp|&nbsp <%= ami.tags.select { |tag| tag.key == "Name" }.first.try(:value) %>&nbsp</option>
+                  <% end %>
+                <% end %>
+              </select>
+            </div>
+            <!-- AMI5 -->
+            <div class="col-sm-3">
+              <select name="selectedAMI5" id="selectedAMI5" class="form-select" >
+                <option selected disabled value ="">Choose AMI 5...</option>
+                <%= @AMIList.sort_by { |ami| ami.tags.select { |tag| tag.key == "Name" }.first.try(:value) }.each do |ami| %>
+                  <% if ami.id == params[:id] %>
+                    <option style="text-align: justify" value="<%= ami.id %>" selected ><%= ami.id %> &nbsp|&nbsp <%= ami.tags.select { |tag| tag.key == "Name" }.first.try(:value) %> &nbsp</option>
+                  <% elsif params[:id] == nil %>
+                    <option style="text-align: justify" value="<%= ami.id %>"><%= ami.id %> &nbsp|&nbsp <%= ami.tags.select { |tag| tag.key == "Name" }.first.try(:value) %>&nbsp</option>
+                  <% end %>
+                <% end %>
+              </select>
+            </div>
+            <!-- AMI6 -->
+            <div class="col-sm-3">
+              <select name="selectedAMI6" id="selectedAMI6" class="form-select" >
+                <option selected disabled value ="">Choose AMI 6...</option>
+                <%= @AMIList.sort_by { |ami| ami.tags.select { |tag| tag.key == "Name" }.first.try(:value) }.each do |ami| %>
+                  <% if ami.id == params[:id] %>
+                    <option style="text-align: justify" value="<%= ami.id %>" selected ><%= ami.id %> &nbsp|&nbsp <%= ami.tags.select { |tag| tag.key == "Name" }.first.try(:value) %> &nbsp</option>
+                  <% elsif params[:id] == nil %>
+                    <option style="text-align: justify" value="<%= ami.id %>"><%= ami.id %> &nbsp|&nbsp <%= ami.tags.select { |tag| tag.key == "Name" }.first.try(:value) %>&nbsp</option>
+                  <% end %>
+                <% end %>
+              </select>
+            </div>
+          </div>
+        </div>
+        <!-- Subnet -->
+        <div class="row mb-3">
+          <div class="col-sm-2">
+            <%= label_tag :subnet, "Subnet:", class: "col-sm-4 col-form-label" %>
+          </div>
+          <div class="col-sm-3">
+            <select name="subnetAssociation" id="subnetAssociation" class="form-select" onchange="newsubnetform()">
+              <option selected disabled value ="">Choose Subnet...</option>
+              <option value = "newsubnet">Create new subnet</option>
+              <%= @SubnetList.select { |sub| !"@".in? sub.tags.select { |tag| tag.key == "Name" }.first.try(:value) }.sort_by { |sub| sub.tags.select { |tag| tag.key == "Name" }.first.try(:value) }.each do |sub| %>
+                <option value = "<%= sub.id %>"><%= sub.id %> | <%= sub.tags.select { |tag| tag.key == "Name" }.first.try(:value) %> &nbsp</option>
+              <% end %>
+              <%= @SubnetList.select { |sub| "@".in? sub.tags.select { |tag| tag.key == "Name" }.first.try(:value) }.sort_by { |sub| sub.tags.select { |tag| tag.key == "Name" }.first.try(:value) }.each do |sub| %>
+                <option value = "<%= sub.id %>"><%= sub.id %> | <%= sub.tags.select { |tag| tag.key == "Name" }.first.try(:value) %> &nbsp</option>
+              <% end %>
+            </select>
+          </div>
+          <% if @foundCIDR == "no_cidr_found"%>
+            The VPC has no available subnets under that mask
+          <% end %>
+          <% if @lackSpace == "no_space"%>
+            The group size exceeds the number of available subnets on the VPC
+          <% end %>
+        </div>
+        <!-- START NEW SUBNET FORM-->
+        <div id="formForSubnet" style="display: none">
+          <div class="row mb-3">
+            <div class="col-sm-2">
+              <%= label_tag :vpcid, "VPC ID:", class: "col-sm-4 col-form-label" %>
+            </div>
+            <div class="col-sm-3">
+              <select name="vpcid" id="vpcid" class="form-select">
+                <option selected disabled value ="">Choose VPC...</option>
+                <%= @vpcs.each do |vpc| %>
+                  <option value = "<%= vpc.id %>"><%= vpc.id %> | <%= vpc.tags.select { |tag| tag.key == "Name" }.first.try(:value) %>  </option>
+                <% end %>
+              </select>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <div class="col-sm-2">
+              <%= label_tag :subnet_name, "Subnet Name:", class: "col-sm-4 col-form-label" %>
+            </div>
+            <div class="col-sm-3">
+              <input type="text" id="subnet_name" name="subnet_name" placeholder="Enter Subnet Name...">
+            </div>
+          </div>
+          <div class="row mb-3">
+            <div class="col-sm-2">
+              <%= label_tag :subnet_mask, "Subnet Mask:", class: "col-sm-4 col-form-label" %>
+            </div>
+            <div class="col-sm-3">
+              <input type="text" id="subnet_mask" name="subnet_mask" placeholder="Enter Subnet Mask...">
+            </div>
+          </div>
+          <div class="row mb-3">
+            <div class="col-sm-2">
+              <%= label_tag :closed_subnet, "Use Private ACL:", class: "col-sm-4 col-form-label" %>
+            </div>
+            <div class="col-sm-3">
+              <input type="checkbox" id="closed_subnet" name="closed_subnet" value ="1">
+            </div>
+          </div>
+        </div>
+        <!-- END NEW SUBNET FORM-->
+        <div class="row mb-3" style="text-align:right" >
+          <div class="col-sm-5">
+            <a href="/ami" type="button" class="ms-4 mt-4 btn btn-secondary">Back</a>
+            <a id="addInstanceUser" onclick="addInstanceUser()" value="0" class="ms-4 mt-4 btn btn-warning">Add More Instances</a>
+            <%= submit_tag("Create Instance", class: "ms-4 mt-4 btn btn-success") %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+    <!--START GROUP FORM -->
+    <div id="formForGroup" style="display: none">
+      <%= form_tag("/ami/newGroup") do %>
+        <!-- Name -->
+        <div class="row mb-3">
+          <div class="col-sm-2">
+            <%= label_tag :instname, "Name:", class: "col-sm-4 col-form-label" %>
+          </div>
+          <div class="col-sm-3">
+            <input type="text" id="instname" name="instname" placeholder="Enter Instance Name...">
+          </div>
+          <!-- Additonal Instance Names -->
+          <div class="formAddInstGroup row mb-3" style="display: none;">
+            <!-- Name -->
+            <div class="col-sm-3">
+              <input type="text" id="instname2" name="instname2" placeholder="Enter Instance Name 2...">
+            </div>
+            <div class="col-sm-3">
+              <input type="text" id="instname3" name="instname3" placeholder="Enter Instance Name 3...">
+            </div>
+            <div class="col-sm-3 offset-md-2">
+              <input type="text" id="instname4" name="instname4" placeholder="Enter Instance Name 4...">
+            </div>
+            <div class="col-sm-3">
+              <input type="text" id="instname5" name="instname5" placeholder="Enter Instance Name 5...">
+            </div>
+            <div class="col-sm-3">
+              <input type="text" id="instname6" name="instname6" placeholder="Enter Instance Name 6...">
+            </div>
+          </div>
+        </div>
+        <!-- Group -->
+        <div class="row mb-3">
+          <div class="col-sm-2">
+            <%= label_tag :gid, "Group:", class: "col-sm-4 col-form-label" %>
+          </div>
+          <div class="col-sm-3">
+            <select name="gid" id="gid" class="form-select">
+              <option selected disabled value ="">Choose Group...</option>
+              <%= @Groups.sort_by { |group| group.name }.each do |group| %>
+                <option value = "<%= group.name %>"><%= group.name %></option>
+              <% end %>
+            </select>
+          </div>
+        </div>
+        <!-- Instance Type -->
+        <div class="row mb-3">
+          <div class="col-sm-2">
+            <label class="col-sm-4 col-form-label">Instance Type:</label>
+          </div>
+          <div class="col-sm-3">
+            <select class="form-select" name="amiType" id="amiType">
+              <option selected disabled value ="">Choose Type...</option>
+              <option value="t2.micro">t2.micro</option>
+              <option value="t2.medium">t2.medium</option>
+              <option value="t3.micro">t3.micro</option>
+              <option value="t3.medium">t3.medium</option>
+            </select>
+          </div>
+          <!-- Additonal Instance Types -->
+          <div class="formAddInstGroup row mb-3" style="display: none;">
+            <div class="col-sm-3">
+              <select class="form-select" name="amiType2" id="amiType2">
+                <option selected disabled value ="">Choose Type 2...</option>
+                <option value="t2.micro">t2.micro</option>
+                <option value="t2.medium">t2.medium</option>
+                <option value="t3.micro">t3.micro</option>
+                <option value="t3.medium">t3.medium</option>
+              </select>
+            </div>
+            <div class="col-sm-3">
+              <select class="form-select" name="amiType3" id="amiType3">
+                <option selected disabled value ="">Choose Type 3...</option>
+                <option value="t2.micro">t2.micro</option>
+                <option value="t2.medium">t2.medium</option>
+                <option value="t3.micro">t3.micro</option>
+                <option value="t3.medium">t3.medium</option>
+              </select>
+            </div>
+            <div class="col-sm-3 offset-md-2">
+              <select class="form-select" name="amiType4" id="amiType4">
+                <option selected disabled value ="">Choose Type 4...</option>
+                <option value="t2.micro">t2.micro</option>
+                <option value="t2.medium">t2.medium</option>
+                <option value="t3.micro">t3.micro</option>
+                <option value="t3.medium">t3.medium</option>
+              </select>
+            </div>
+            <div class="col-sm-3">
+              <select class="form-select" name="amiType5" id="amiType5">
+                <option selected disabled value ="">Choose Type 5...</option>
+                <option value="t2.micro">t2.micro</option>
+                <option value="t2.medium">t2.medium</option>
+                <option value="t3.micro">t3.micro</option>
+                <option value="t3.medium">t3.medium</option>
+              </select>
+            </div>
+            <div class="col-sm-3">
+              <select class="form-select" name="amiType6" id="amiType6">
+                <option selected disabled value ="">Choose Type 6...</option>
+                <option value="t2.micro">t2.micro</option>
+                <option value="t2.medium">t2.medium</option>
+                <option value="t3.micro">t3.micro</option>
+                <option value="t3.medium">t3.medium</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <!-- AMI -->
+        <div class="row mb-3">
+          <div class="col-sm-2">
+            <%= label_tag :selectedAMI, "Machine Image:", class: "col-sm-4 col-form-label" %>
+          </div>
+          <div class="col-sm-3">
+            <select name="selectedAMI" id="selectedAMI" class="form-select" >
+              <option selected disabled value ="">Choose AMI...</option>
+              <%= @AMIList.sort_by { |ami| ami.tags.select { |tag| tag.key == "Name" }.first.try(:value) }.each do |ami| %>
+                <% if ami.id == params[:id] %>
+                  <option value="<%= ami.id %>" selected><%= ami.id %> | <%= ami.tags.select { |tag| tag.key == "Name" }.first.try(:value) %>  </option>
+                <% elsif params[:id] == nil %>
+                  <option value="<%= ami.id %>"><%= ami.id %> | <%= ami.tags.select { |tag| tag.key == "Name" }.first.try(:value) %>  </option>
+                <% end %>
+              <% end %>
+            </select>
+          </div>
+          <!-- Additional AMI -->
+          <div class="formAddInstGroup row mb-3" style="display: none">
+            <!-- AMI2 -->
+            <div class="col-sm-3">
+              <select name="selectedAMI2" id="selectedAMI2" class="form-select" >
+                <option selected disabled value ="">Choose AMI 2...</option>
+                <%= @AMIList.sort_by { |ami| ami.tags.select { |tag| tag.key == "Name" }.first.try(:value) }.each do |ami| %>
+                  <% if ami.id == params[:id] %>
+                    <option style="text-align: justify" value="<%= ami.id %>" selected ><%= ami.id %> &nbsp|&nbsp <%= ami.tags.select { |tag| tag.key == "Name" }.first.try(:value) %> &nbsp</option>
+                  <% elsif params[:id] == nil %>
+                    <option style="text-align: justify" value="<%= ami.id %>"><%= ami.id %> &nbsp|&nbsp <%= ami.tags.select { |tag| tag.key == "Name" }.first.try(:value) %>&nbsp</option>
+                  <% end %>
+                <% end %>
+              </select>
+            </div>
+            <!-- AMI3 -->
+            <div class="col-sm-3">
+              <select name="selectedAMI3" id="selectedAMI3" class="form-select" >
+                <option selected disabled value ="">Choose AMI 3...</option>
+                <%= @AMIList.sort_by { |ami| ami.tags.select { |tag| tag.key == "Name" }.first.try(:value) }.each do |ami| %>
+                  <% if ami.id == params[:id] %>
+                    <option style="text-align: justify" value="<%= ami.id %>" selected ><%= ami.id %> &nbsp|&nbsp <%= ami.tags.select { |tag| tag.key == "Name" }.first.try(:value) %> &nbsp</option>
+                  <% elsif params[:id] == nil %>
+                    <option style="text-align: justify" value="<%= ami.id %>"><%= ami.id %> &nbsp|&nbsp <%= ami.tags.select { |tag| tag.key == "Name" }.first.try(:value) %>&nbsp</option>
+                  <% end %>
+                <% end %>
+              </select>
+            </div>
+            <!-- AMI4 -->
+            <div class="col-sm-3 offset-md-2">
+              <select name="selectedAMI4" id="selectedAMI4" class="form-select" >
+                <option selected disabled value ="">Choose AMI 4...</option>
+                <%= @AMIList.sort_by { |ami| ami.tags.select { |tag| tag.key == "Name" }.first.try(:value) }.each do |ami| %>
+                  <% if ami.id == params[:id] %>
+                    <option style="text-align: justify" value="<%= ami.id %>" selected ><%= ami.id %> &nbsp|&nbsp <%= ami.tags.select { |tag| tag.key == "Name" }.first.try(:value) %> &nbsp</option>
+                  <% elsif params[:id] == nil %>
+                    <option style="text-align: justify" value="<%= ami.id %>"><%= ami.id %> &nbsp|&nbsp <%= ami.tags.select { |tag| tag.key == "Name" }.first.try(:value) %>&nbsp</option>
+                  <% end %>
+                <% end %>
+              </select>
+            </div>
+            <!-- AMI5 -->
+            <div class="col-sm-3">
+              <select name="selectedAMI5" id="selectedAMI5" class="form-select" >
+                <option selected disabled value ="">Choose AMI 5...</option>
+                <%= @AMIList.sort_by { |ami| ami.tags.select { |tag| tag.key == "Name" }.first.try(:value) }.each do |ami| %>
+                  <% if ami.id == params[:id] %>
+                    <option style="text-align: justify" value="<%= ami.id %>" selected ><%= ami.id %> &nbsp|&nbsp <%= ami.tags.select { |tag| tag.key == "Name" }.first.try(:value) %> &nbsp</option>
+                  <% elsif params[:id] == nil %>
+                    <option style="text-align: justify" value="<%= ami.id %>"><%= ami.id %> &nbsp|&nbsp <%= ami.tags.select { |tag| tag.key == "Name" }.first.try(:value) %>&nbsp</option>
+                  <% end %>
+                <% end %>
+              </select>
+            </div>
+            <!-- AMI6 -->
+            <div class="col-sm-3">
+              <select name="selectedAMI6" id="selectedAMI6" class="form-select" >
+                <option selected disabled value ="">Choose AMI 6...</option>
+                <%= @AMIList.sort_by { |ami| ami.tags.select { |tag| tag.key == "Name" }.first.try(:value) }.each do |ami| %>
+                  <% if ami.id == params[:id] %>
+                    <option style="text-align: justify" value="<%= ami.id %>" selected ><%= ami.id %> &nbsp|&nbsp <%= ami.tags.select { |tag| tag.key == "Name" }.first.try(:value) %> &nbsp</option>
+                  <% elsif params[:id] == nil %>
+                    <option style="text-align: justify" value="<%= ami.id %>"><%= ami.id %> &nbsp|&nbsp <%= ami.tags.select { |tag| tag.key == "Name" }.first.try(:value) %>&nbsp</option>
+                  <% end %>
+                <% end %>
+              </select>
+            </div>
+          </div>
+        </div>
+        <!-- Subnet -->
+        <div class="row mb-3">
+          <div class="col-sm-2">
+            <%= label_tag :subnet, "Subnet:", class: "col-sm-4 col-form-label" %>
+          </div>
+          <div class="col-sm-3">
+            <select name="subnetAssociationGroup" id="subnetAssociationGroup" class="form-select" onchange="newsubnetformgroup()">
+              <option selected disabled value ="">Choose Subnet...</option>
+              <option value = "newsubnet">Create new subnet for group</option>
+              <option value = "newsubnetforeach">Create new subnet for each group member</option>
+              <%= @SubnetList.select { |sub| !"@".in? sub.tags.select { |tag| tag.key == "Name" }.first.try(:value) }.sort_by { |sub| sub.tags.select { |tag| tag.key == "Name" }.first.try(:value) }.each do |sub| %>
+                <option value = "<%= sub.id %>"><%= sub.id %> | <%= sub.tags.select { |tag| tag.key == "Name" }.first.try(:value) %> &nbsp</option>
+              <% end %>
+              <%= @SubnetList.select { |sub| "@".in? sub.tags.select { |tag| tag.key == "Name" }.first.try(:value) }.sort_by { |sub| sub.tags.select { |tag| tag.key == "Name" }.first.try(:value) }.each do |sub| %>
+                <option value = "<%= sub.id %>"><%= sub.id %> | <%= sub.tags.select { |tag| tag.key == "Name" }.first.try(:value) %> &nbsp</option>
+              <% end %>
+            </select>
+          </div>
+          <% if @foundCIDR == "no_cidr_found"%>
+            The VPC has no available subnets under that mask
+          <% end %>
+          <% if @lackSpace == "no_space"%>
+            The group size exceeds the number of available subnets on the VPC
+          <% end %>
+        </div>
+        <!-- START NEW SUBNET GROUP FORM-->
+        <div id="formForSubnetGroup" style="display: none">
+          <!-- VPC -->
+          <div class="row mb-3">
+            <div class="col-sm-2">
+              <%= label_tag :vpcid, "VPC ID:", class: "col-sm-4 col-form-label" %>
+            </div>
+            <div class="col-sm-3">
+              <select name="vpcid" id="vpcid" class="form-select">
+                <option selected disabled value ="">Choose VPC...</option>
+                <%= @vpcs.each do |vpc| %>
+                  <option value = "<%= vpc.id %>"><%= vpc.id %> | <%= vpc.tags.select { |tag| tag.key == "Name" }.first.try(:value) %>  </option>
+                <% end %>
+              </select>
+            </div>
+          </div>
+          <!-- Subnet Name -->
+          <div class="row mb-3">
+            <div class="col-sm-2">
+              <%= label_tag :subnet_name, "Subnet Name:", class: "col-sm-4 col-form-label" %>
+            </div>
+            <div class="col-sm-3">
+              <input type="text" id="subnet_name" name="subnet_name" placeholder="Enter Subnet Name...">
+            </div>
+          </div>
+          <!-- CIDR -->
+          <div class="row mb-3">
+            <div class="col-sm-2">
+              <%= label_tag :subnet_mask, "Subnet Mask:", class: "col-sm-4 col-form-label" %>
+            </div>
+            <div class="col-sm-3">
+              <input type="text" id="subnet_mask_group1" name="subnet_mask_group1" placeholder="Enter Subnet Mask...">
+            </div>
+          </div>
+          <!-- Closed checkbox -->
+          <div class="row mb-3">
+            <div class="col-sm-2">
+              <%= label_tag :closed_subnet, "Use Private ACL:", class: "col-sm-4 col-form-label" %>
+            </div>
+            <div class="col-sm-3">
+              <input type="checkbox" id="closed_subnet" name="closed_subnet" value ="1">
+            </div>
+          </div>
+        </div>
+        <!-- END NEW SUBNET GROUP FORM-->
+        <!-- START NEW SUBNETS FOR EACH GROUP MEMBER FORM-->
+        <div id="formForSubnetForEach" style="display: none">
+          <div class="row mb-3">
+            <div class="col-sm-2">
+              <%= label_tag :vpcid, "VPC ID:", class: "col-sm-4 col-form-label" %>
+            </div>
+            <!-- VPC -->
+            <div class="col-sm-3">
+              <select name="vpcid" id="vpcid" class="form-select">
+                <option selected disabled value ="">Choose VPC...</option>
+                <%= @vpcs.each do |vpc| %>
+                  <option value = "<%= vpc.id %>"><%= vpc.id %> | <%= vpc.tags.select { |tag| tag.key == "Name" }.first.try(:value) %>  </option>
+                <% end %>
+              </select>
+            </div>
+          </div>
+          <!-- Subnet Mask-->
+          <div class="row mb-3">
+            <div class="col-sm-2">
+              <%= label_tag :subnet_mask, "Subnet Mask:", class: "col-sm-4 col-form-label" %>
+            </div>
+            <div class="col-sm-3">
+              <input type="text" id="subnet_mask_group2" name="subnet_mask_group2" placeholder="Enter Subnet Mask...">
+            </div>
+          </div>
+          <!-- Closed checkbox -->
+          <div class="row mb-3">
+            <div class="col-sm-2">
+              <%= label_tag :closed_subnet, "Use Private ACL:", class: "col-sm-4 col-form-label" %>
+            </div>
+            <div class="col-sm-3">
+              <input type="checkbox" id="closed_subnet" name="closed_subnet" value ="1">
+            </div>
+          </div>
+        </div>
+        <!-- END NEW SUBNET FOR EACH GROUP MEMBER FORM-->
+        <div class="row mb-3" style="text-align:right" >
+          <div class="col-sm-5">
+            <a href="/ami" type="button" class="ms-4 mt-4 btn btn-secondary">Back</a>
+            <a id="addInstanceGroup" value="1" onclick="addInstanceGroup()" class="ms-4 mt-4 btn btn-warning">Add More Instances</a>
+            <%= submit_tag("Create Instance", class: "ms-4 mt-4 btn btn-success") %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+  <!--END CONTAINER -->
+  <!--START TABLES -->
+  <h3 class="mt-2" style="color:white; text-align:center">Custom AMI's</h3>
+  <div class="container">
+    <div class="table-responsive" style="max-height:200px;border-radius:10px; white-space:nowrap">
+      <table class="table table-dark table-striped" style="table-layout: auto">
+        <thead>
+          <tr>
+            <th style="font-size: 20px">ID</th>
+            <th style="font-size: 20px">Name</th>
+            <th style="font-size: 20px">State</th>
+            <th style="font-size: 20px">Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @AMIList.sort_by { |ami| ami.tags.select { |tag| tag.key == "Name" }.first.try(:value) }.each do |ami| %>
+            <tr>
+              <td><%= ami.id %></td>
+              <td><%= ami.name %></td>
+              <td><%= ami.state %></td>
+              <td><%= ami.description %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <h3 class="mt-5" style="color:white; text-align:center">Subnets</h3>
+  <div class="container ">
+    <div class="table-responsive" style="max-height:200px;border-radius:10px; white-space:nowrap">
+      <table class="table table-dark table-striped">
+        <thead>
+          <tr>
+            <th style="font-size: 20px">Subnet ID</th>
+            <th style="font-size: 20px">Name</th>
+            <th style="font-size: 20px">VPC</th>
+            <th style="font-size: 20px">Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @SubnetList.sort_by { |sub| sub.tags.select { |tag| tag.key == "Name" }.first.try(:value) }.each do |sub| %>
+            <tr>
+              <td><%= sub.id %></td>
+              <td><%= sub.tags.select { |tag| tag.key == "Name" }.first.try(:value) %></td>
+              <td><%= @Vpc.vpc(sub.vpc_id).tags.select { |tag| tag.key == "Name" }.first.try(:value) %></td>
+              <td><%= sub.cidr_block %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<script>
+  function myfunction() {
+      if( document.getElementById("choice").value === "user" ) {
+  		//Show Form for Users
+          document.getElementById("formForUser").style.display="contents"
+
+  		//Hide form for Groups
+          document.getElementById("formForGroup").style.display="none"
+
+      }
+      if( document.getElementById("choice").value === "group" ) {
+  		//Show Form for Group
+          document.getElementById("formForGroup").style.display="contents"
+
+  		//Hide Form for User
+          document.getElementById("formForUser").style.display="none"
+      }
+  }
+  function newsubnetform() {
+    if (document.getElementById("subnetAssociation").value === "newsubnet"){
+      //Show Form for Subnet Creation
+      document.getElementById("formForSubnet").style.display="contents"
+    }
+    else {
+       //Hide Form for Subnet Creation
+      document.getElementById("formForSubnet").style.display="none"
+    }
+  }
+  function newsubnetformgroup() {
+    if (document.getElementById("subnetAssociationGroup").value === "newsubnet"){
+      //Show Form for Subnet Creation
+      document.getElementById("formForSubnetGroup").style.display="contents"
+    }
+    else {
+       //Hide Form for Subnet Creation
+      document.getElementById("formForSubnetGroup").style.display="none"
+    }
+    if (document.getElementById("subnetAssociationGroup").value === "newsubnetforeach"){
+      //Show Form for Subnet Creation
+      document.getElementById("formForSubnetForEach").style.display="contents"
+    }
+    else {
+       //Hide Form for Subnet Creation
+      document.getElementById("formForSubnetForEach").style.display="none"
+    }
+  }
+
+
+  function addInstanceUser() {
+    var user = document.getElementById("addInstanceUser");
+    if (user.value=="0") user.value = "1"
+    else user.value = "0"
+
+    // Show additional instance form for User
+    if( document.getElementById("addInstanceUser").value === "1" ) {
+      //Show Form for Users
+      document.getElementsByClassName("formAddInstUser")[0].style.display="contents"
+      document.getElementsByClassName("formAddInstUser")[1].style.display="contents"
+      document.getElementsByClassName("formAddInstUser")[2].style.display="contents"
+    }
+  }
+
+   function addInstanceGroup() {
+      var group = document.getElementById("addInstanceGroup")
+      if (group.value=="0") group.value = "1"
+      else group.value = "0"
+
+      // Show additional instance form for Group
+      if( document.getElementById("addInstanceGroup").value === "1" ) {
+      //Show Form for Group
+      document.getElementsByClassName("formAddInstGroup")[0].style.display="contents"
+      document.getElementsByClassName("formAddInstGroup")[1].style.display="contents"
+      document.getElementsByClassName("formAddInstGroup")[2].style.display="contents"
+      }
+  }
+</script>

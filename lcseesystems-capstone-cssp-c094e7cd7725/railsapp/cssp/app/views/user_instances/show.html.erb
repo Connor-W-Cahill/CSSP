@@ -1,0 +1,63 @@
+<div class="mx-3 pt-3 container">
+  <h1>User Information</h1>
+  <div class="container">
+    <h5><strong>Your Current IP: </strong><%=@user_ip_addr%></h5>
+  </div>
+  <h1>Instance Management</h1>
+  <h5 class="m-3"><strong>Name: </strong><%= @blueinstance.tags.select { |tag| tag.key == "Description" }.first.try(:value) %></p>
+  <h5 class="m-3"><strong>ID: </strong><%= @blueinstance.id %></p>
+  <h5 class="m-3"><strong>Status: </strong><%= @blueinstance.state.name %></h5>
+  <!--My Instances View Instance Management Timer -->
+  <h5 class="m-3"><strong>Time Remaining: </strong>
+    <% if @blueinstance.state.name != "running" %>
+      00:00:00
+    <% else %>
+      <% inst_time = @blueinstance.launch_time
+         curr_time = Time.now
+         inst_total_sec = inst_time.hour * 3600 + inst_time.min * 60 + inst_time.sec
+         curr_total_sec = curr_time.hour * 3600 + curr_time.min * 60 + curr_time.sec
+         time_elapsed = curr_total_sec - inst_total_sec
+         seconds_until_target_time = $INSTANCE_LENGTH * 60 - time_elapsed %>
+      <%= content_tag(:text, "", data: {
+                                     controller: "countdown",
+                                     countdown_target: "countdown",
+                                     seconds_until_end_value: seconds_until_target_time,
+                                   }) %>
+    <% end %>
+  </h5>
+  <h5 class="m-3"><strong>Public IP Address: </strong><%= @blueinstance.public_ip_address %></h5>
+  <h5 class="m-3"><strong>Private IP Address: </strong><%= @blueinstance.private_ip_address %></h5>
+  <%= link_to "Start", user_instances_start_path(id: @blueinstance.id), data: { turbo_method: :post }, class: "mx-1 px-4 btn btn-success" %>
+  <%= link_to "Stop", user_instances_stop_path(id: @blueinstance.id), data: { turbo_method: :post }, class: "mx-1 px-4 btn btn-danger" %>
+  <%= link_to "Reset", user_instances_reset_path(id: @blueinstance.id), data: { turbo_method: :post,  turbo_confirm: "Are you sure? This will delete the current instance and replace it with a blank instance. All data will be lost." }, class: "mx-1 px-4 btn btn-warning" %>
+  <a href="/user_instances" type="button" class="btn btn-secondary">Back</a>
+  <div class="container mt-4">
+    <div class="table-responsive" style="max-height:300px;border-radius:10px">
+      <table class="table table-dark table-striped">
+        <thead>
+          <tr>
+            <th style="font-size: 20px">Secrets Associated</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if @assoc.present? %>
+            <% @assoc.each do |secret| %>
+              <tr>
+                <td><%= secret.at(0).first.secret_name %></td>
+                <td class="pe-3" style="text-align: right">
+                  <%= render "secretDataModal", secret_id: secret.at(0).first.id, secret_data: secret.at(0).first.secret_data %>
+                </td>
+              </tr>
+            <% end %>
+          <% else %>
+            <tr>
+              <td>No Secrets Available</td>
+              <td></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

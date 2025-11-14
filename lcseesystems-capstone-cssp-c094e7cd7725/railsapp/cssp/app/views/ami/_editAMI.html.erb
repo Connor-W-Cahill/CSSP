@@ -1,0 +1,35 @@
+<div class="d-inline pe-1" style="text-align: right;">
+  <button type="button" class="btn btn-secondary" style="color: white" data-bs-toggle="modal" data-bs-target="#updateImage<%= ami.id %>">Edit Image</button>
+</div>
+<div class="modal fade" id="updateImage<%= ami.id %>" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="createsecretLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="createsecretLabel" style="color:black; text-align:left;">Edit AMI: <%= ami.id %> </h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"  aria-label="Close"></button>
+      </div>
+      <%= form_for :image, url: "/ami/updateImage" do |form| %>
+        <div class="modal-body" style="color:black; text-align:left; font-size: medium; font-weight:400">
+          <%= form.hidden_field :id, value: ami.id %>
+          <div class="row mb-3">
+            <%= form.label :name, "AMI Name Tag:", class: "col-sm-4 col-form-label" %>
+            <div class="col-sm-7">
+              <%= form.text_field :name, value: ami.name, placeholder: "Enter AMI Name...", class: "form-control" %>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <%= form.label :description, "AMI Description:", class: "col-sm-4 col-form-label" %>
+            <div class="col-sm-7">
+              <%= form.text_field :description, value: ami.description, placeholder: "Enter AMI Description...", class: "form-control" %>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          <!-- Form Submit Button -->
+          <%= form.submit :value => "Update Image", class: "btn btn-success" %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>
